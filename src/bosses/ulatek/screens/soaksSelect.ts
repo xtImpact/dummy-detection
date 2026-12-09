@@ -11,8 +11,6 @@ export interface SoakGroup {
   /** 1-based */
   number: number
   label: string
-  /** the tank the group is named after, when there is one */
-  tank: { name: string; playerClass: string } | null
   members: string[]
 }
 
@@ -66,17 +64,15 @@ export interface SoaksView {
 // ---------------------------------------------------------------- groups
 
 /**
- * Phase 1 group label: named after the log tank in it, if any.
- * OPEN: the specs say the P1 groups are "named after tanks" without a rule; this takes the
- * first of the log's tanks (`report.tanks`) who is a member, else "Group N".
+ * Phase 1 group label (rulings 16): group 1 is the group that takes the first soak of a pull
+ * (ulatek-p1.md 5.2), so the groups are named by their turn.
  */
+const P1_GROUP_LABELS = ['First Soak', 'Second Soak'] as const
+
 function p1GroupOf(report: Report, number: number, ids: readonly number[]): SoakGroup {
-  const tankId = report.tanks.find((id) => ids.includes(id))
-  const tank = tankId === undefined ? null : { name: nameIn(report, tankId), playerClass: classIn(report, tankId) }
   return {
     number,
-    label: tank ? `${tank.name}’s group` : `Group ${number}`,
-    tank,
+    label: P1_GROUP_LABELS[number - 1] ?? `Group ${number}`,
     members: ids.map((id) => nameIn(report, id)).sort(compareNames),
   }
 }
@@ -112,7 +108,6 @@ function shatteringGroupsOf(reports: readonly Report[]): { groups: SoakGroup[]; 
     groups: s.groups.map((ids, i) => ({
       number: i + 1,
       label: `Group ${i + 1}`,
-      tank: null,
       members: ids.map((id) => nameIn(chosen, id)).sort(compareNames),
     })),
     confidence: s.confidence,
@@ -212,7 +207,6 @@ export function selectShatteringSoaks(reports: readonly Report[], scope: Scope, 
     groups = note.groups.map((members, i) => ({
       number: i + 1,
       label: `Group ${i + 1}`,
-      tank: null,
       // a player in several groups belongs to the last of them
       members: members.filter((name) => noteGroupOf(note, name) === i + 1).sort(compareNames),
     }))

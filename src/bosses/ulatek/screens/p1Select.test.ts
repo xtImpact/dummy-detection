@@ -12,7 +12,7 @@ import {
 } from './eggFailsSelect'
 import { intPercent, oneDecimalPercent, roundBuckets, roundOf, shortDuration, type Item } from './p1Select'
 import { nameSpellings, noteGroupOf, parseGroupsNote, rejudgeWithNote } from './soaksNote'
-import { selectP1Soaks, selectShatteringSoaks } from './soaksSelect'
+import { expectedGroupLabel, selectP1Soaks, selectShatteringSoaks } from './soaksSelect'
 import { isUncertain, selectTankFails, tankFailsOfPull } from './tankFailsSelect'
 import { selectWaveFails } from './waveFailsSelect'
 
@@ -198,7 +198,8 @@ describe('soak tables', () => {
     const kestrel = view.rows.find((r) => r.name === 'Kestrel')!
     expect(kestrel).toMatchObject({ correct: 1, dead: 1, rate: 100 })
     expect(view.rows.find((r) => r.name === 'Ysolde')).toMatchObject({ exempt: 2, correct: 0, missed: 0, rate: 100 })
-    expect(view.groups.map((g) => g.label)).toEqual(['Brakka’s group', 'Ysolde’s group'])
+    expect(view.groups.map((g) => g.label)).toEqual(['First Soak', 'Second Soak'])
+    expect(expectedGroupLabel(view.soaks.find((i) => i.record.expectedGroup === 2)!)).toBe('Second Soak')
     expect(selectP1Soaks([fixtureReport], scope({ pulls: [3] })).totals.cleanRate).toBe(100)
   })
 

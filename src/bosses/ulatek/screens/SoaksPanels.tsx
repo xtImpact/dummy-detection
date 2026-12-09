@@ -232,20 +232,7 @@ function SoaksBody(props: { view: SoaksView; title: string; subtitle: string; em
 
 function GroupTitle(props: { group: SoakGroup | null; restLabel: string; single: boolean; count: number }) {
   const { group } = props
-  const label = group ? (
-    group.tank ? (
-      <>
-        <NameChip name={group.tank.name} playerClass={group.tank.playerClass} />
-        <span>’s group</span>
-      </>
-    ) : (
-      group.label
-    )
-  ) : props.single ? (
-    'All players'
-  ) : (
-    props.restLabel
-  )
+  const label = group ? group.label : props.single ? 'All players' : props.restLabel
   return (
     <span className="inline-flex items-center gap-2">
       {label}

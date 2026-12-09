@@ -598,7 +598,7 @@ Empty state: nothing in scope for this filter.
 
 ### 4.4 Soaks (P1)
 
-Data: soak records of phase P1 (`soaks`): soak number, expected group (label, tank class), soakers who were right, missed (alive, expected and not soaking), wrong (soaked though not expected; double soak flag), dead expected players, the boss tank exempted from this soak, counts; and the P1 groups of the night (two groups named after tanks, with players).
+Data: soak records of phase P1 (`soaks`): soak number, expected group (label), soakers who were right, missed (alive, expected and not soaking), wrong (soaked though not expected; double soak flag), dead expected players, the boss tank exempted from this soak, counts; and the P1 groups of the night (two groups with players, labelled "First Soak" and "Second Soak": group 1 takes the first soak of a pull, rulings 16).
 
 Groups shown: from the newest shown night (by log start) whose P1 groups have any player; if none, from the newest night's (possibly empty) groups.
 
