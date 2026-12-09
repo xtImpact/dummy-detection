@@ -2,20 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { fixtureReport } from '../../../../fixtures/index'
 import type { Report } from '../../../contracts/report'
 import { DEFAULT_SCOPE, type Scope } from '../../../contracts/scope'
-import type { CarryRecord, EggFail } from '../engine/eggCarriers'
+import type { EggFail } from '../engine/eggCarriers'
 import type { SoakRecord } from '../engine/soaks'
 import type { UntankedCast } from '../engine/tankDuty'
 import {
   collisionIncidents,
-  combatTime,
   eggFailsOfPull,
-  judgeCarry,
-  pickupVerdict,
-  selectCarriers,
   selectEggFails,
-  setCarryLimit,
 } from './eggFailsSelect'
-import { intPercent, oneDecimalPercent, roundBuckets, shortDuration, type Item } from './p1Select'
+import { intPercent, oneDecimalPercent, roundBuckets, roundOf, shortDuration, type Item } from './p1Select'
 import { nameSpellings, noteGroupOf, parseGroupsNote, rejudgeWithNote } from './soaksNote'
 import { selectP1Soaks, selectShatteringSoaks } from './soaksSelect'
 import { isUncertain, selectTankFails, tankFailsOfPull } from './tankFailsSelect'
@@ -42,6 +37,10 @@ describe('number helpers', () => {
       { label: 'Round 2', count: 2, percent: 40 },
       { label: 'Round 3+', count: 1, percent: 20 },
     ])
+  })
+
+  it('round of a time, matching the buckets', () => {
+    expect([0, 74_999, 75_000, 139_999, 140_000, 900_000].map(roundOf)).toEqual([0, 0, 1, 1, 2, 2])
   })
 
   it('short durations', () => {
@@ -105,6 +104,21 @@ describe('egg fails view', () => {
     expect(selectEggFails([fixtureReport], scope(), 'wave').items).toHaveLength(2)
   })
 
+  it('a round filter narrows the wave table and the collision list, not the round bars', () => {
+    const waves = selectEggFails([fixtureReport], anyScope, 'wave', 2)
+    expect(waves.items.map((i) => i.record.t).sort()).toEqual([150_100, 255_000])
+    expect(waves.rows.map((r) => r.name)).toEqual(['Quillon'])
+    expect(waves.waveRounds.map((b) => b.count)).toEqual([1, 1, 2])
+    expect(selectEggFails([fixtureReport], anyScope, 'collision', 0).shownIncidents).toHaveLength(1)
+    expect(selectEggFails([fixtureReport], anyScope, 'collision', 1).shownIncidents).toHaveLength(0)
+    expect(selectEggFails([fixtureReport], anyScope, 'collision', 1).incidents).toHaveLength(1)
+  })
+
+  it('no round filter keeps everything', () => {
+    expect(selectEggFails([fixtureReport], anyScope, 'wave', null).items).toHaveLength(4)
+    expect(selectEggFails([fixtureReport], anyScope, 'collision').shownIncidents).toHaveLength(1)
+  })
+
   it('treats everyone as regular when no night has regulars', () => {
     const fails = [{ ...fail(1, 1, 6).record, regular: false, allRegularsAlive: true }]
     const report = withMechanics({ eggCarriers: { fails, carries: [], regulars: [], breakCauses: {} } })
@@ -112,69 +126,6 @@ describe('egg fails view', () => {
   })
 })
 
-const carry = (over: Partial<CarryRecord>): CarryRecord => ({
-  pull: 1, t: 0, deathsBefore: 0, player: 5, round: 1, status: 'clean', reason: 'spectralCoils', regular: true,
-  allRegularsAlive: null, deadRegulars: [], pickupT: 0, endT: 15_000, breakT: 15_000, durationMs: 15_000,
-  heldBeforeBreakMs: 15_000, afterBreakMs: 0, shellDamage: 0, perSecondDamage: [], damageAfterBreak: 0,
-  endedWithPull: false, wasDead: false, ...over,
-})
-
-describe('carry tolerance maths', () => {
-  const window = { min: 5, max: 12 }
-
-  it('held too long: ms beyond the upper limit and the per-second damage from index U on', () => {
-    const judged = judgeCarry(carry({ heldBeforeBreakMs: 15_000, perSecondDamage: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5] }), window)
-    expect(judged).toMatchObject({ hasBreak: true, earlyMs: 3000, earlyDamage: 15, unnecessaryMs: 3000, unnecessaryDamage: 15 })
-  })
-
-  it('adds the time and damage after a missed break', () => {
-    const judged = judgeCarry(carry({ status: 'missedBreak', heldBeforeBreakMs: 10_000, afterBreakMs: 4000, damageAfterBreak: 70 }), window)
-    expect(judged).toMatchObject({ earlyMs: 0, unnecessaryMs: 4000, unnecessaryDamage: 70 })
-  })
-
-  it('a late hit is a hit held for more than 0 and less than L seconds', () => {
-    expect(judgeCarry(carry({ status: 'hit', heldBeforeBreakMs: 4999 }), window).lateHit).toBe(true)
-    expect(judgeCarry(carry({ status: 'hit', heldBeforeBreakMs: 5000 }), window).lateHit).toBe(false)
-    expect(judgeCarry(carry({ status: 'hit', heldBeforeBreakMs: 0 }), window).lateHit).toBe(false)
-  })
-
-  it('"pull ended first" and missed pickups have no break', () => {
-    expect(judgeCarry(carry({ status: 'pullEndedFirst' }), window).hasBreak).toBe(false)
-    expect(judgeCarry(carry({ status: 'missedAlive', afterBreakMs: 9 }), window)).toMatchObject({ pickup: false, unnecessaryMs: 0 })
-  })
-
-  it('picks the first status pill that applies', () => {
-    expect(pickupVerdict(carry({ status: 'missedBreak', afterBreakMs: 900 }), window)).toEqual({ kind: 'notDroppedOff', afterBreakMs: 900 })
-    expect(pickupVerdict(carry({ status: 'hit', reason: 'wave', heldBeforeBreakMs: 2000 }), window).kind).toBe('lateHit')
-    expect(pickupVerdict(carry({ status: 'hit', reason: 'collision', heldBeforeBreakMs: 8000 }), window)).toEqual({ kind: 'hit', by: 'collision' })
-    expect(pickupVerdict(carry({}), window)).toEqual({ kind: 'heldTooLong', earlyMs: 3000 })
-    expect(pickupVerdict(carry({ heldBeforeBreakMs: 8000 }), window)).toEqual({ kind: 'clean' })
-  })
-
-  it('links the two limits and clamps them', () => {
-    expect(setCarryLimit({ min: 5, max: 12 }, 'min', 20.4)).toEqual({ min: 20, max: 20 })
-    expect(setCarryLimit({ min: 5, max: 12 }, 'max', 3)).toEqual({ min: 3, max: 3 })
-    expect(setCarryLimit({ min: 5, max: 12 }, 'max', 99)).toEqual({ min: 5, max: 45 })
-    expect(setCarryLimit({ min: 5, max: 12 }, 'min', -4)).toEqual({ min: 0, max: 12 })
-  })
-
-  it('combat time follows the pull selection and stops at the called wipe', () => {
-    expect(combatTime([fixtureReport], scope({ stopAtCalledWipe: false }))).toBe(72_000 + 266_000 + 300_000)
-    expect(combatTime([fixtureReport], scope())).toBe(72_000 + 250_000 + 300_000)
-    expect(combatTime([fixtureReport], scope({ pulls: [1] }))).toBe(72_000)
-  })
-
-  it('carrier rows: uptime, averages, regulars first', () => {
-    const view = selectCarriers([fixtureReport], anyScope, window, false)
-    const quillon = view.rows.find((r) => r.name === 'Quillon')!
-    expect(quillon).toMatchObject({ pickups: 3, notDroppedOff: 1, regular: true })
-    expect(quillon.holdMs).toBe(9000 + 26_000 + 9000)
-    expect(quillon.uptimePct).toBe(oneDecimalPercent(44_000, 638_000))
-    expect(quillon.averageHold).toBe(14.7)
-    expect(view.rows.map((r) => r.regular)).toEqual([true, true, false])
-    expect(selectCarriers([fixtureReport], anyScope, window, true).rows).toHaveLength(2)
-  })
-})
 
 // ---------------------------------------------------------------- waves and tanks
 

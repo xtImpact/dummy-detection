@@ -74,6 +74,12 @@ export interface RoundBucket {
   percent: number
 }
 
+/** Index into EGG_ROUNDS of a time in the pull, ms. */
+export function roundOf(t: number): number {
+  const index = EGG_ROUNDS.findIndex((round) => t >= round.from && t < round.to)
+  return index < 0 ? 0 : index
+}
+
 export function roundBuckets(ts: readonly number[]): RoundBucket[] {
   return EGG_ROUNDS.map((round) => {
     const count = ts.filter((t) => t >= round.from && t < round.to).length

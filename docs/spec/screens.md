@@ -116,9 +116,7 @@ Which link each record uses:
 | Stop at called wipe | sidebar switch | on/off | on | URL `wipe` (absent = on, `off`) |
 | Overview phase | top bar row 3 | All, P1, P2, Intermission, P3 | All | URL `phase` |
 | Follow latest pull | live strip | on/off | on when a live log opens | session |
-| Egg carry window, min | Egg Fails, carrier view | 0–30 s, step 1 | 5 | panel (old: reset when the panel is left) |
-| Egg carry window, max | Egg Fails, carrier view | 1–45 s, step 1 | 12 | same |
-| Healer instant-death limit | Healers, emergencies | 0–5 s, step 0.1 | 0.5 | same |
+| Healer instant-death limit | Healers, emergencies | 0–5 s, step 0.1 | 0.5 | panel (old: reset when the panel is left) |
 | Healer cast limit | Healers, emergencies | 0.1–5 s, step 0.1 | 1.7 | same |
 | Shattering groups note | Shattering Soaks | free text | empty | browser storage, survives reloads; empty text removes it |
 | Sub-filters, view switches | per panel | – | per panel | panel only |
@@ -502,7 +500,7 @@ Accepts a pull from the pull table (`?pulls=<n>`). Data: egg-fail records (`eggC
 
 Regular rules: with no regular carriers known at all, everyone counts as regular. A fail record counts as by a regular when its own stored "carrier was regular" flag says so; if the record has no flag, by name in the list.
 
-Two views switched at the top: **fails** (count = all fails, below) and **carrier uptime** (shows the total unnecessary damage when any carrier data exists).
+One view: the fails. (The carrier uptime view was dropped; see rulings screens 15.)
 
 #### Fails view
 
@@ -510,7 +508,7 @@ From the egg-fail records in scope: **wave** records, **collision** records (one
 
 **Collision incidents:** per night and pull, sort collision records by `t` then name; walk them and start a new incident unless the record is within **300 ms** of the previous record of the current incident (chain rule). An incident has: the first record's moment and links; `deathsBefore` = the smallest of its records; gap = the larger of the first record's stored collision gap (0 when none) and (last `t` − first `t`); lethal when any record is lethal; participants = each record's player (regular status; for non-regulars the "all regulars alive at pickup" flag and the dead regulars), lethal when any of that player's records is lethal; plus every stored collision partner who is not yet a participant (because the death limit filtered their record): class from the roster, regular by name, not lethal, no backup flags. Participants sorted by name. Incidents are listed in default order.
 
-Sub-filter (changes the player table and the lethal tile): all (count = fails) · wave (count = wave records) · collision (count = incidents). Items: all = fails; wave = wave records; collision = collision records.
+Tabs below the KPI tiles (change the tab card, the side card and the lethal tile): all (count = fails) · wave (count = wave records) · collision (count = incidents). Items: all = fails; wave = wave records; collision = collision records. Under the tabs, on every tab, a full-width "when it happens" card (below); under it one full-width card: all and wave show the player table, collision shows the collision list.
 
 KPI tiles:
 
@@ -523,7 +521,7 @@ KPI tiles:
 
 (The fails tile adds player records, so 10 incidents of 2 players count 20; its muted line names incidents. This is the old behaviour.)
 
-**Player table** (items of the sub-filter), header meaning: wave hits while carrying plus collisions of two carriers (both lose Noxious Shell within 250 ms with Noxious Splash).
+**Player table** (items of the tab). A right-aligned info marker in its header shows, on hover or focus, how fails are found (the detection rules below; the wave rule only on the wave tab). The wave tab leaves out the Wave and Collision columns.
 
 | Column | Value | Tone |
 |---|---|---|
@@ -538,7 +536,7 @@ Sort: items desc, then name.
 
 Drill-down (default order): pull, time; a collision pill naming the partners (each in their class colour) and the stored gap in ms when known, or a warning pill "Caustic Waves"; damage; deaths badge; for non-regulars: bad pill "all regulars were alive" or info pill "backup" naming the dead regulars (or "a regular" when none named); lethal pill. Links of the record.
 
-**Collision list** (hidden when the sub-filter is wave; placed above the player table when the sub-filter is collision, below otherwise). Pill with the incident count (bad > 0, else good).
+**Collision list** (the collision tab). Pill with the incident count (bad > 0, else good) and an info marker with the collision rule.
 
 | Column | Value |
 |---|---|
@@ -548,82 +546,14 @@ Drill-down (default order): pull, time; a collision pill naming the partners (ea
 | Status | lethal (bad) or survived (warning) |
 | Links | of the incident |
 
-**Side card "when it happens":**
+**"When it happens" card** (full width, the same on every tab; wave hits and collisions side by side). Each round is a filter: on the all tab, picking a wave round opens the wave tab and picking a collision round opens the collision tab, each filtered to that round; on the wave or collision tab, picking a round of that tab filters it, picking it again (or the "Round N only" button in the header) clears it, and picking a round of the other kind switches tabs the same way. The other kind's bars are dimmed. Choosing a tab by hand clears the round. A round filter narrows the player table, the collision list and the lethal tile; the bars always count everything. Bars:
 - Wave hits by round: three bars over wave records by `t`: round 1 `[0, 75 000)`, round 2 `[75 000, 140 000)`, round 3 and later `≥ 140 000` ms. Each shows "count× (integer percent of all wave records)" and a bar of that width. Header with the total.
 - Collisions by round: the same over incidents (by the incident's `t`).
 - Single bumps: count of splash records in scope, with a note meaning one carrier bumping alone is a correct play, two within 250 ms is a collision.
-- A detection note (meaning): a wave fail is Noxious Shell removed 0–50 ms before a Caustic Waves hit; a collision is two or more players losing the shell within 250 ms with Noxious Splash, Spectral Coils excluded.
+
+Detection rules (in the player table's info marker): a wave fail is Noxious Shell removed 0–50 ms before a Caustic Waves hit; a collision is two or more players losing the shell within 250 ms with Noxious Splash, Spectral Coils excluded.
 
 Empty states: player table — no egg fails in scope; collision list — no collisions in scope.
-
-#### Carrier uptime view
-
-Settings: window min *m* (default 5 s) and max *M* (default 12 s) (1.7). A toggle "regular carriers only" (default on; count = regular rows) vs "all carriers" (count = all rows), shown only when at least one regular carrier has a row.
-
-Combat time = sum of the durations of the pulls in the pull selection of the shown nights (**not** reduced by max deaths or called wipe). **Open:** whether it should end at the called wipe when that switch is on.
-
-Per carrier record in scope:
-- **pickup** = the record is a real pickup (not a "no egg this round" record, alive or dead).
-- **has break** = pickup, not "wiped before the break", and held-before-break > 0.
-- **early ms** = with a break: `max(0, held-before-break − M × 1000)`, else 0.
-- **early damage** = with a break: sum of the per-second shell damage list from index *M* to its end (entries 0…M−1 are the first *M* seconds), else 0.
-- **late hit** = status "hit" and 0 < held-before-break < `m × 1000`.
-- **unnecessary ms** = early ms + (for pickups) `max(0, after-break ms)`.
-- **unnecessary damage** = early damage + (for pickups) `max(0, damage after the break)`.
-
-Per player (regular = name in the regular list of the shown nights):
-
-| Value | Rule |
-|---|---|
-| pickups | pickup records |
-| hold ms | sum of pickup durations |
-| uptime % | one-decimal percent hold / combat time |
-| average hold | `round(hold / pickups / 100) / 10` s (0 when none) |
-| max hold | longest pickup duration, same rounding |
-| unnecessary ms, average unnecessary | sum over pickups; average per pickup with the same rounding |
-| shell damage | sum of the pickups' shell damage |
-| unnecessary damage, % | sum over pickups; one-decimal percent of shell damage |
-| not dropped off | status "missed the break" |
-| late + hit | flag above |
-| not picked up, alive / dead | those statuses |
-| backup flags | for non-regulars: pickups with "all regulars alive" true, and false |
-
-Sort: regulars first, then unnecessary damage desc, then shell damage desc, then name.
-
-Totals over players: pickups; average hold = `round(total hold / total pickups / 100) / 10`; unnecessary seconds = `round(total unnecessary ms / 1000)`; shell damage; unnecessary damage and its one-decimal percent; not dropped off; late hits; not picked up alive / dead.
-
-KPI tiles:
-
-| Tile | Value | Tone |
-|---|---|---|
-| Shell damage | total; muted: pickups and the death limit | warning |
-| Unnecessary damage (beyond *M*) | total; muted: percent of shell damage, noting that missed drop-offs are included | bad > 0, else good |
-| Average carry | average hold with one decimal; muted: unnecessary seconds in short-duration format beyond *M* | warning when average > *M*, else good |
-| Not picked up / missed | "not picked up alive / (not dropped off + late hits)"; muted: each of the three counts and the excused dead count | bad when not picked up alive > 0 or not dropped off > 0, else good |
-
-Header meaning: ideal window *m*–*M* s before the Spectral Coils break; carrying longer than *M* counts as unnecessary time and real Noxious Shell (1307617) damage; shorter than *m* counts as too late only when the carrier was hit or missed the break. Pill with the row count.
-
-Table:
-
-| Column | Value | Tone |
-|---|---|---|
-| Player | name; badge "regular" or "backup", for backups plus "N× all regulars alive" (bad) and "N× backup, regular dead" (info) when > 0 | |
-| Pickups | `N×` | |
-| Uptime | uptime % one decimal; second line hold in short-duration format | |
-| Average / max | average hold one decimal s; second line max | bad > *M* + 6, warning > *M*, else good |
-| Unnecessary time | short-duration format with second line average "+X.X s"; 0 → "0 s" in good | warning |
-| Unnecessary damage | damage with second line its percent; 0 in good | bad |
-| Total damage | shell damage | |
-| Missed / late | pills: "N× not dropped off" (bad), "N× late + hit" (warning); 0 dim | |
-| Not picked up | pill "N× alive" (bad); line "N× dead, excused"; 0 in good | |
-
-Drill-down: all of the player's records in scope (not only pickups), ordered newest night, pull ascending, round ascending, `t` ascending. Each: pull, round pill; then
-- not picked up alive: break time (the round's time) and a bad pill;
-- not picked up dead: break time and a neutral pill meaning "dead before the round, excused";
-- pickups: pickup → end time and the duration (one decimal s); one status pill, the first that applies: not dropped off (bad, with "+after-break seconds"), late + hit (bad), hit (warning; naming collision or wave from the break reason), wipe before break (neutral), too early (warning, "+early seconds over *M*"), clean within window (good); shell damage; unnecessary damage when > 0 (bad); for non-regular pickups the "all regulars alive" (bad) or backup (info, dead regulars) pill;
-- deaths badge; links of the record.
-
-Empty states: no carrier data in any shown night (meaning: re-import the report to load the Noxious Shell data); no rows after the filters.
 
 ### 4.2 Wave Fails
 

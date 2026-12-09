@@ -49,7 +49,7 @@ Decisions on the **Open:** items the spec writers raised. Where a ruling and a s
 ## screens.md
 
 1. **Number formats.** Use `docs/ui.md` / `src/ui/format.ts`. Screen goldens compare numbers, not formatted strings.
-2. **Egg window and healer limits.** They persist in `localStorage`, one key per setting.
+2. **Healer limits** (the egg window went with the carrier view, ruling 15). They persist in `localStorage`, one key per setting.
 3. **Max-deaths stepper.**
    - Values go from 0 to 10.
    - `+` at 10 gives "any", and `−` at "any" gives 10.
@@ -69,6 +69,7 @@ Decisions on the **Open:** items the spec writers raised. Where a ruling and a s
 14. **Class colours on dark.**
     - Dots and bars use the standard colours.
     - Player name text uses lightened variants for Death Knight, Demon Hunter, Evoker and Shaman; tokens exist for these.
+15. **Egg Fails layout (user request, 2026-12-09).** The carrier uptime view is dropped, with its carry-window settings and maths. All / wave / collision are real tabs, one card each, with the "when it happens" card right beside the tab's card and showing that tab's numbers. "How fails are found" moves into a hover tooltip on a right-aligned info marker in the "Egg fails by player" header. Follow-up: the tab cards stay full width; "when it happens" is a full-width card on top whose rounds filter the wave and collision tabs (see screens 4.1).
 
 ## compare.md
 
