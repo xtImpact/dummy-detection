@@ -48,9 +48,9 @@ describe('P1 screens', () => {
     expect(empty).toContain('Brakka')
   })
 
-  it('soak tables show who was dead during their soak', () => {
-    const html = render(p1Panels[3].Panel)
-    expect(html).toMatch(/>Dead</)
+  it('both soak tables (P1 and Shattering) show who was dead during their soak', () => {
+    expect(render(p1Panels[3].Panel)).toMatch(/>Dead</)
+    expect(render(intermissionPanels[0].Panel)).toMatch(/>Dead</)
   })
 
   it('Shattering Soaks renders, and its empty state', () => {
