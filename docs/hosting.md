@@ -161,13 +161,15 @@ tar -czf dd-data.tar.gz -C data .
 scp dd-data.tar.gz root@203.0.113.10:
 ```
 
-Then **on the server**, load it into the app's storage and restart the app:
+Then **on the server**, load it into the app's storage and restart the app. The last part of the
+long command gives the files to the app and takes away the "anyone may write" permissions that
+Windows' `tar` stores:
 
 ```bash
 cd ~/dummy-detector
 docker compose stop app
 docker run --rm -v dummy-detector-data:/data -v ~/dd-data.tar.gz:/dd-data.tar.gz alpine \
-  sh -c "tar -xzf /dd-data.tar.gz -C /data && chown -R 1000:1000 /data"
+  sh -c "tar -xzf /dd-data.tar.gz -C /data && chown -R 1000:1000 /data && chmod -R u+rwX,go-w /data"
 docker compose start app
 ```
 
