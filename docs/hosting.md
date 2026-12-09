@@ -183,13 +183,13 @@ kept, because the archive does not contain one), then rebuild:
 ```bash
 cd ~/dummy-detector
 tar -xzf ~/dummy-detector.tar.gz -C ~/dummy-detector
-docker compose up -d --build
+docker compose up -d --build --force-recreate
 ```
 
-**Change the password.** Edit `SITE_PASSWORD` in `.env`, then:
+**Change the password.** Edit `SITE_PASSWORD` in `.env`, then restart the app with it:
 
 ```bash
-docker compose up -d
+docker compose up -d --force-recreate app
 ```
 
 Everyone needs the new password; browsers that remembered the old one ask again.
@@ -225,6 +225,13 @@ as on your own computer.
 
 ---
 
+## Using Podman instead of Docker
+
+Everything works the same with Podman and `podman-compose`: write `podman` where the guide says
+`docker`, for example `podman compose up -d --build`. The `--force-recreate` in the update and
+password commands matters with Podman: without it, `podman-compose` keeps the old container
+running. Podman ignores the image's health check, so `podman compose ps` shows no "(healthy)".
+
 ## Trying the hosted version on your own PC
 
 To see the production build without a server, in PowerShell in the Dummy Detector folder:
@@ -250,7 +257,7 @@ is unchanged.
 | `docker compose up` stops with "set DOMAIN in .env" | `DOMAIN` is empty in `.env`. |
 | The app keeps restarting, and its log mentions `SITE_PASSWORD` | `SITE_PASSWORD` is empty in `.env`. The app refuses to run on the internet without one. |
 | "Too many wrong passwords" | That address typed a wrong password 10 times. It can try again after 15 minutes. |
-| Opening a log says the Warcraft Logs keys are missing | `WCL_CLIENT_ID` or `WCL_CLIENT_SECRET` is empty in `.env`. Fix it, then `docker compose up -d`. |
+| Opening a log says the Warcraft Logs keys are missing | `WCL_CLIENT_ID` or `WCL_CLIENT_SECRET` is empty in `.env`. Fix it, then `docker compose up -d --force-recreate app`. |
 | The build fails with "Killed" or out of memory | The server has too little memory for the build. Use one with 2 GB, or add swap space. |
 
 ## Settings reference
