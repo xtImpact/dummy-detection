@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { resetWclTransport } from '../wcl/transport'
-import { parseEnv } from './env'
+import { parseEnv, readWclCredentials } from './env'
 import { createHandler, hostName } from './handle'
 import { createLogRoutes, newLogRouteState } from './logs/routes'
 import { ApiFailure, type ApiRequest, type RouteModule } from './module'
@@ -59,6 +59,12 @@ describe('handle', () => {
       expect((await handle({ method: 'DELETE', url: '/api/logs/AbCdEfGhIjKl', host })).status).toBe(200)
     }
     expect((await handle({ method: 'GET', url: '/api/logs', host: 'evil.example' })).status).toBe(200)
+  })
+
+  it('accepts changes from any host when the server vouches for the request (hosted, password checked)', async () => {
+    const handle = createHandler({ root, modules: [echo('/api/logs')] })
+    expect((await handle({ method: 'DELETE', url: '/api/logs/AbCdEfGhIjKl', host: 'dd.example.com', trusted: true })).status).toBe(200)
+    expect((await handle({ method: 'DELETE', url: '/api/logs/AbCdEfGhIjKl', host: 'dd.example.com', trusted: false })).status).toBe(403)
   })
 
   it('ApiFailure keeps its status; any other error is 502; bad JSON is 400', async () => {
@@ -130,5 +136,17 @@ describe('helpers', () => {
 
   it('parses .env lines', () => {
     expect(parseEnv('A=1\n  B = two words \nexport C="q"\n#D=x\nnoequals\n')).toEqual({ A: '1', B: 'two words', C: 'q' })
+  })
+})
+
+describe('readWclCredentials', () => {
+  it('takes the keys from .env, else from the environment (hosted)', async () => {
+    expect(readWclCredentials(root, { WCL_CLIENT_ID: 'env-id', WCL_CLIENT_SECRET: 'env-secret' })).toEqual({ clientId: 'env-id', clientSecret: 'env-secret' })
+    await writeFile(join(root, '.env'), 'WCL_CLIENT_ID=file-id\nWCL_CLIENT_SECRET=file-secret\n')
+    expect(readWclCredentials(root, { WCL_CLIENT_ID: 'env-id', WCL_CLIENT_SECRET: 'env-secret' })).toEqual({ clientId: 'file-id', clientSecret: 'file-secret' })
+  })
+
+  it('503 when neither has them', () => {
+    expect(() => readWclCredentials(root, {})).toThrow(/WCL_CLIENT_ID/)
   })
 })

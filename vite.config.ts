@@ -1,27 +1,7 @@
-import type { IncomingMessage } from 'node:http'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-
-const MAX_BODY_BYTES = 1_000_000
-
-function readBody(request: IncomingMessage): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const parts: Buffer[] = []
-    let size = 0
-    request.on('data', (part: Buffer) => {
-      size += part.length
-      if (size > MAX_BODY_BYTES) {
-        reject(new Error('request body too large'))
-        request.destroy()
-        return
-      }
-      parts.push(part)
-    })
-    request.on('end', () => resolve(Buffer.concat(parts).toString('utf8')))
-    request.on('error', reject)
-  })
-}
+import { readBody } from './src/server/http'
 
 /**
  * The local API: every path under /api goes to `handle` in src/server/handle.ts, loaded through

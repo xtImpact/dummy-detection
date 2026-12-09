@@ -1,6 +1,7 @@
 # Secrets
 .env
 .env.*
+!.env.example
 
 # Local data: stored logs, Warcraft Logs answers, Compare downloads
 /data/
@@ -10,6 +11,7 @@
 
 node_modules/
 dist/
+dist-server/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db

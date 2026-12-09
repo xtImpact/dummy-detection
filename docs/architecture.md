@@ -11,7 +11,7 @@ The current app is the behavioural spec. Nothing in the new repository is copied
 |---|---|
 | Repository | `D:\dummy-detector`, fresh `git init`, one initial commit, GPL-3.0-or-later |
 | Stack | Keep React 19, Vite 6, Tailwind 4, vitest 3, TypeScript, lucide-react. No new runtime dependencies |
-| Host | Still the Vite dev server, on port **5190** (old app stays on 5180 so both run side by side). The plugin is a 30-line adapter; all server logic is plain functions under `src/server/` |
+| Host | Still the Vite dev server, on port **5190** (old app stays on 5180 so both run side by side). The plugin is a 30-line adapter; all server logic is plain functions under `src/server/`. For hosting, `src/server/serve.ts` is a second small adapter (built files, `/api`, one shared site password), bundled by `npm run build:server` and shipped as a Docker image behind Caddy; see `docs/hosting.md` |
 | Layout | One package at the repo root (no `web/` nesting). `contracts → engine → bosses/<boss> → server / app` |
 | Boss plug-in | One folder per boss holding both halves (`engine/` and `screens/`), registered in one list. Mechanics own their result type and their panel |
 | Report JSON | New schema (`schema: 1`), camelCase, roster-normalised, links computed in the UI. Old archive JSON is **not** readable |

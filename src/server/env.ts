@@ -1,6 +1,7 @@
 /**
- * Warcraft Logs keys from `<repo>/.env`, read again on every call (spec wcl.md 1.1).
- * The values are never logged and never sent to the browser.
+ * Warcraft Logs keys from `<repo>/.env`, read again on every call (spec wcl.md 1.1), else from
+ * the process environment (hosting, docs/hosting.md). The values are never logged and never
+ * sent to the browser.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -27,15 +28,19 @@ export function parseEnv(text: string): Record<string, string> {
 }
 
 /** The two keys, or `ApiFailure(503)` naming both when either is missing or empty. */
-export function readWclCredentials(root: string): { clientId: string; clientSecret: string } {
+export function readWclCredentials(
+  root: string,
+  env: Record<string, string | undefined> = process.env,
+): { clientId: string; clientSecret: string } {
   let values: Record<string, string> = {}
   try {
     values = parseEnv(readFileSync(join(root, '.env'), 'utf8'))
   } catch {
     // no .env: same answer as empty keys
   }
-  const clientId = values.WCL_CLIENT_ID?.trim() ?? ''
-  const clientSecret = values.WCL_CLIENT_SECRET?.trim() ?? ''
+  const pick = (name: (typeof KEY_NAMES)[number]) => values[name]?.trim() || env[name]?.trim() || ''
+  const clientId = pick('WCL_CLIENT_ID')
+  const clientSecret = pick('WCL_CLIENT_SECRET')
   if (clientId === '' || clientSecret === '') {
     throw new ApiFailure(
       503,

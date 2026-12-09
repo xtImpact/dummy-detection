@@ -2,7 +2,7 @@
 
 A local dashboard for Mythic raid logs from [Warcraft Logs](https://www.warcraftlogs.com). Open a log of your guild's Ula'tek pulls and see, per pull and per player, who broke eggs, missed soaks, dropped aggro, sat on their defensives or kept the heart waiting — and compare anyone with top players or other raid members.
 
-Everything runs on your own computer. Your Warcraft Logs keys stay in a local file and never reach the browser.
+Everything runs on your own computer. Your Warcraft Logs keys stay in a local file and never reach the browser. To share it with your guild, you can also host it on a small server behind one shared password: see [docs/hosting.md](docs/hosting.md).
 
 ## Setup
 
@@ -28,6 +28,10 @@ You need [Node.js](https://nodejs.org) 22 or newer and a Warcraft Logs API clien
 
 Stored logs live in `data/` and are deleted 30 days after you last opened them, unless you pin them.
 
+## Hosting
+
+A Docker setup with automatic HTTPS (Caddy) and a shared site password is included. [docs/hosting.md](docs/hosting.md) walks through renting a server, pointing a domain at it, starting it, updating and backups.
+
 ## Develop
 
 ```
@@ -35,6 +39,8 @@ npm run dev           # dashboard with hot reload on port 5190
 npm test              # unit tests
 npm run typecheck     # TypeScript
 npm run build         # type check and production build
+npm run build:server  # bundle the hosting server (dist-server/)
+npm start             # run the hosting server on port 8080 (docs/hosting.md)
 npm run update-rules  # regenerate the Compare rules from SimulationCraft
 ```
 

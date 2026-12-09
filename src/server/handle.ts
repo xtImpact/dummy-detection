@@ -18,6 +18,11 @@ export interface IncomingApiRequest {
   host: string
   /** the body: raw text (JSON) or an already parsed value */
   body?: unknown
+  /**
+   * The hosting server checked the site password (docs/hosting.md): changes are accepted from
+   * any host. Without it only this computer (localhost) may change anything.
+   */
+  trusted?: boolean
 }
 
 export interface HandlerOptions {
@@ -93,7 +98,7 @@ export function createHandler(options: HandlerOptions = {}) {
       const url = new URL(incoming.url || '/', 'http://local.invalid')
       const path = url.pathname
 
-      if (CHANGING.has(method) && !isLocalHost(incoming.host ?? '')) {
+      if (CHANGING.has(method) && !incoming.trusted && !isLocalHost(incoming.host ?? '')) {
         return failure(403, 'changes are only accepted from this computer (localhost)')
       }
       const module = modules.find((m) => path === m.prefix || path.startsWith(`${m.prefix}/`))

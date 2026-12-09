@@ -1,0 +1,41 @@
+# Dummy Detector behind Caddy (automatic HTTPS). Settings come from .env; see docs/hosting.md.
+services:
+  app:
+    build: .
+    image: dummy-detector
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DATA_DIR: /data
+      # Caddy is the only way in, so trust the client address it passes on
+      TRUST_PROXY: "1"
+    volumes:
+      - data:/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  # stored logs and downloads; back this one up
+  data:
+    name: dummy-detector-data
+  # HTTPS certificates
+  caddy-data:
+  caddy-config:
