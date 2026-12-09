@@ -1,13 +1,13 @@
 /** Mechanics / P1 / Egg Fails (screens 4.1): every fail, wave fails and collisions as tabs. */
 import { useState, type ReactNode } from 'react'
-import { ArrowRight, Egg, Info, Skull, Users, Waves, X } from 'lucide-react'
+import { ArrowRight, Egg, Info, Skull, Users, Waves } from 'lucide-react'
 import { useReports, useScope } from '../../../app/context'
 import { playerHitsLink, replayLink } from '../../../app/links'
 import { MomentLine } from '../../../app/pieces'
-import { Button, Card, DataTable, EmptyState, Kpi, KpiGrid, Pill, Segmented, Tooltip, formatDamage, type Column } from '../../../ui'
+import { Card, DataTable, EmptyState, Kpi, KpiGrid, Pill, Segmented, Tooltip, formatDamage, type Column } from '../../../ui'
 import type { EggFail } from '../engine/eggCarriers'
 import { selectEggFails, type CollisionIncident, type FailFilter, type FailPlayerRow } from './eggFailsSelect'
-import { Count, Drill, NameChip, RoundBars, goodWhenZero } from './p1Pieces'
+import { Count, Drill, NameChip, RoundBars, RoundFilterCard, goodWhenZero } from './p1Pieces'
 import { EGG_ROUNDS, classIn, classOfName, deathLimitText, itemKey, nameIn, type Item } from './p1Select'
 
 const WAVE_RULE = 'A wave fail is Noxious Shell removed up to 50 ms around a Caustic Waves hit.'
@@ -118,16 +118,10 @@ function WhenCard(props: {
 }) {
   const { view, filter, round } = props
   return (
-    <Card
-      title="When it happens"
-      subtitle={filter === 'all' ? 'Pick a round to see only its wave fails or collisions.' : 'Pick a round to filter the list below; pick it again to clear it.'}
-      actions={
-        round !== null && (
-          <Button size="sm" variant="ghost" icon={X} onClick={props.onClear}>
-            {EGG_ROUNDS[round].label} only
-          </Button>
-        )
-      }
+    <RoundFilterCard
+      hint={filter === 'all' ? 'Pick a round to see only its wave fails or collisions.' : 'Pick a round to filter the list below; pick it again to clear it.'}
+      picked={round === null ? null : EGG_ROUNDS[round].label}
+      onClear={props.onClear}
     >
       <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
         <RoundBars
@@ -155,7 +149,7 @@ function WhenCard(props: {
           </p>
         </div>
       </div>
-    </Card>
+    </RoundFilterCard>
   )
 }
 

@@ -138,6 +138,17 @@ describe('wave fails view', () => {
     expect(selectWaveFails([withMechanics({ waves: tie })], anyScope).worstRound).toMatchObject({ label: 'Round 1', count: 1 })
     expect(selectWaveFails([withMechanics({ waves: [] })], anyScope).worstRound).toBeNull()
   })
+
+  it('a round filter narrows the player table only', () => {
+    const view = selectWaveFails([fixtureReport], anyScope, 0)
+    expect(view.rows.map((r) => [r.name, r.items.length])).toEqual([
+      ['Quillon', 1],
+      ['Sèverine', 1],
+    ])
+    expect(view).toMatchObject({ withEgg: 4, lethal: 1, playersHit: 5 })
+    expect(view.rounds.map((b) => b.count)).toEqual([2, 2, 3])
+    expect(selectWaveFails([fixtureReport], anyScope, 2).rows[0]).toMatchObject({ name: 'Quillon', withEgg: 2 })
+  })
 })
 
 describe('tank fails view', () => {

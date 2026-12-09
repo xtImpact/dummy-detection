@@ -69,7 +69,7 @@ Decisions on the **Open:** items the spec writers raised. Where a ruling and a s
 14. **Class colours on dark.**
     - Dots and bars use the standard colours.
     - Player name text uses lightened variants for Death Knight, Demon Hunter, Evoker and Shaman; tokens exist for these.
-15. **Egg Fails layout (user request, 2026-12-09).** The carrier uptime view is dropped, with its carry-window settings and maths. All / wave / collision are real tabs, one card each, with the "when it happens" card right beside the tab's card and showing that tab's numbers. "How fails are found" moves into a hover tooltip on a right-aligned info marker in the "Egg fails by player" header. Follow-up: the tab cards stay full width; "when it happens" is a full-width card on top whose rounds filter the wave and collision tabs (see screens 4.1).
+15. **Egg Fails layout (user request, 2026-12-09).** The carrier uptime view is dropped, with its carry-window settings and maths. All / wave / collision are real tabs, one card each, with the "when it happens" card right beside the tab's card and showing that tab's numbers. "How fails are found" moves into a hover tooltip on a right-aligned info marker in the "Egg fails by player" header. Follow-up: the tab cards stay full width; "when it happens" is a full-width card on top whose rounds filter the wave and collision tabs (see screens 4.1). Wave Fails gets the same layout: full-width table under a round-filter card (screens 4.2).
 
 ## compare.md
 

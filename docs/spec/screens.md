@@ -563,7 +563,7 @@ KPI tiles: hits (warning > 0, else good; muted: death limit) · with an egg (bad
 
 Player table (pill: row count): player (name with the class as text), hits `N×`, with an egg (warning > 0), average damage `round(sum / hits)`, lethal (bad > 0). Sort: hits desc, then name. Drill-down (default order, scrolling): pull, time, damage, warning pill "with Noxious Shell" when carried, deaths badge, lethal pill, links.
 
-Side card: hits by round, the three rounds of 4.1 with count, integer percent and bar.
+Above the player table, a full-width "when it happens" card (as in 4.1): hits by round, the three rounds of 4.1 with count, integer percent and bar. Each round is a filter for the player table: pick it to show only that round's hits, pick it again (or the "Round N only" button in the header) to clear it. The tiles and the bars always count every hit.
 
 Empty state: no player was hit directly by Caustic Waves within the death limit.
 

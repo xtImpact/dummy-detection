@@ -3,7 +3,7 @@ import type { Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
 import { mechanicOf } from '../../mechanicOf'
 import { waves, type WaveHit } from '../engine/waves'
-import { classIn, compareNames, itemsInScope, nameIn, roundBuckets, type Item, type RoundBucket } from './p1Select'
+import { classIn, compareNames, itemsInScope, nameIn, roundBuckets, roundOf, type Item, type RoundBucket } from './p1Select'
 
 export interface WavePlayerRow {
   name: string
@@ -25,10 +25,17 @@ export interface WaveFailsView {
   rows: WavePlayerRow[]
 }
 
-export function selectWaveFails(reports: readonly Report[], scope: Scope): WaveFailsView {
+/**
+ * `round` (index into EGG_ROUNDS, or null) narrows the player table; the tiles and the round
+ * bars always count every hit.
+ */
+export function selectWaveFails(reports: readonly Report[], scope: Scope, round: number | null = null): WaveFailsView {
   const hits = itemsInScope(reports, scope, (report) => mechanicOf(report, waves))
   const rows = new Map<string, WavePlayerRow>()
+  const allRows = new Set<string>()
   for (const item of hits) {
+    allRows.add(nameIn(item.report, item.record.player))
+    if (round !== null && roundOf(item.record.t) !== round) continue
     const name = nameIn(item.report, item.record.player)
     let row = rows.get(name)
     if (!row) {
@@ -49,7 +56,7 @@ export function selectWaveFails(reports: readonly Report[], scope: Scope): WaveF
     hits,
     withEgg: hits.filter((i) => i.record.brokeEgg).length,
     lethal: hits.filter((i) => i.record.lethal).length,
-    playersHit: rows.size,
+    playersHit: allRows.size,
     rounds,
     worstRound,
     rows: [...rows.values()].sort((a, b) => b.items.length - a.items.length || compareNames(a.name, b.name)),

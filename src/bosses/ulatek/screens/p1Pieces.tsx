@@ -1,6 +1,7 @@
 /** Small presentational pieces shared by the P1 and Shattering panels. */
 import type { ReactNode } from 'react'
-import { Card, InlineBar, PlayerName, cx, toneText, type Tone } from '../../../ui'
+import { X } from 'lucide-react'
+import { Button, Card, InlineBar, PlayerName, cx, toneText, type Tone } from '../../../ui'
 import type { RoundBucket } from './p1Select'
 
 /** A table count: `N×` in the column's tone above 0, a dim 0 otherwise (screens 1.3). */
@@ -65,6 +66,28 @@ export function RoundBars(props: {
         )
       })}
     </div>
+  )
+}
+
+/**
+ * The full-width "When it happens" card above a P1 table: round bars that filter it, and a
+ * "<round> only" button that clears the picked round.
+ */
+export function RoundFilterCard(props: { hint: ReactNode; picked: string | null; onClear: () => void; children: ReactNode }) {
+  return (
+    <Card
+      title="When it happens"
+      subtitle={props.hint}
+      actions={
+        props.picked !== null && (
+          <Button size="sm" variant="ghost" icon={X} onClick={props.onClear}>
+            {props.picked} only
+          </Button>
+        )
+      }
+    >
+      {props.children}
+    </Card>
   )
 }
 
