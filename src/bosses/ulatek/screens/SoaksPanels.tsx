@@ -271,6 +271,14 @@ function GroupTable(props: { group: SoakGroup | null; rows: SoakPlayerRow[]; res
         </span>
       ),
     },
+    {
+      key: 'dead',
+      header: 'Dead',
+      align: 'right',
+      hint: 'Already dead when their group was up. Not a fail, and left out of the rate.',
+      sortValue: (r) => r.dead,
+      render: (r) => <Count value={r.dead} />,
+    },
     { key: 'rate', header: 'Rate', align: 'right', sortValue: (r) => r.rate, render: (r) => <span className={rateTextClass(r.rate)}>{r.rate}%</span> },
   ]
   return (
