@@ -9,7 +9,7 @@ import type { AuraRole } from './logic/relevance'
 import type { WeightedMoment } from './logic/rows'
 import { inSegments } from './logic/align'
 import type { Identity, Moment } from './logic/side'
-import { GameIcon, SIDE, SideDot } from './pieces'
+import { GameIcon, SIDE, SideDot, Wowhead } from './pieces'
 import { prefsOf as localPrefs, togglePref } from './prefs'
 import { CastStrip, StackBars } from './Strip'
 
@@ -92,7 +92,9 @@ export function DrillView({ drill, comparison, specKey, theirName, pullName }: D
         return (
           <div className="flex flex-wrap items-center gap-1.5">
             <GameIcon icon={m?.icon} />
-            <span className="text-ink">{m?.name ?? row.identity}</span>
+            <Wowhead spell={m?.auraId} className="text-ink">
+              {m?.name ?? row.identity}
+            </Wowhead>
             {row.role !== 'none' || row.shown?.pinned ? (
               <Pill size="sm" tone={row.condition ? 'info' : 'accent'}>
                 {row.shown?.pinned && row.role === 'none' ? 'pinned' : ROLE_TEXT[row.role]}

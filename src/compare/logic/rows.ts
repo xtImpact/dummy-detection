@@ -51,6 +51,8 @@ export interface AbilityRow {
   pet: boolean
   kind: 'cast' | 'proc' | 'pet'
   icon: string
+  /** a spell id of the ability (lowest seen), null when unknown */
+  spellId: number | null
   mine: SideRow
   theirs: SideRow
 }
@@ -131,6 +133,7 @@ export function abilityRows(mine: Side, theirs: Side, alignment: Alignment): Abi
       pet,
       kind: pet ? 'pet' : myRow.n > 0 || theirRow.n > 0 ? 'cast' : 'proc',
       icon: mine.icons.get(name) ?? theirs.icons.get(name) ?? '',
+      spellId: mine.spellIds.get(name) ?? theirs.spellIds.get(name) ?? null,
       mine: myRow,
       theirs: theirRow,
     })
@@ -250,6 +253,8 @@ export interface HitSide {
 
 export interface HitRow {
   name: string
+  /** a spell id of the hit (lowest seen), null when unknown */
+  spellId: number | null
   mine: HitSide
   theirs: HitSide
 }
@@ -293,7 +298,7 @@ export function hitRows(mine: Side, theirs: Side, alignment: Alignment): HitRow[
   const b = hitSides(weighted(theirs, alignment, 'theirs', 'hit'), alignment.theirExposure).byName
   const rows: HitRow[] = []
   for (const name of new Set([...a.keys(), ...b.keys()])) {
-    const row = { name, mine: a.get(name) ?? EMPTY_HITS, theirs: b.get(name) ?? EMPTY_HITS }
+    const row = { name, spellId: mine.spellIds.get(name) ?? theirs.spellIds.get(name) ?? null, mine: a.get(name) ?? EMPTY_HITS, theirs: b.get(name) ?? EMPTY_HITS }
     if (Math.max(row.mine.share, row.theirs.share) >= 0.03) rows.push(row)
   }
   return rows.sort((x, y) => y.theirs.share - x.theirs.share || y.mine.share - x.mine.share)

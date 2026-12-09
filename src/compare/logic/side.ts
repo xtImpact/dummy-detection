@@ -195,6 +195,8 @@ export interface Side {
   meta: Map<Identity, AuraMeta>
   /** ability name → icon */
   icons: Map<string, string>
+  /** ability name → its lowest spell id, for Wowhead links */
+  spellIds: Map<string, number>
 }
 
 const LEAD_CAST = 15
@@ -225,6 +227,7 @@ function castTracks(log: CastLog, tracks: Track[]): Track[] {
 export function buildSide(logs: readonly CastLog[], outputRole: Role): Side {
   const meta = new Map<Identity, AuraMeta>()
   const icons = new Map<string, string>()
+  const spellIds = new Map<string, number>()
   const pulls: PullData[] = logs.map((log, index) => {
     const allTracks = buildTracks(log)
     const tracks = castTracks(log, allTracks)
@@ -248,6 +251,8 @@ export function buildSide(logs: readonly CastLog[], outputRole: Role): Side {
     for (const id of Object.keys(log.abilities)) {
       const ability = log.abilities[Number(id)]
       if (!icons.has(ability.name)) icons.set(ability.name, ability.icon)
+      const known = spellIds.get(ability.name)
+      if (Number(id) > 0 && (known === undefined || Number(id) < known)) spellIds.set(ability.name, Number(id))
     }
     const bloodlust = upIntervals(
       tracks.filter((track) => track.kind === 'own' && BLOODLUST_IDS.has(track.auraId)),
@@ -320,7 +325,7 @@ export function buildSide(logs: readonly CastLog[], outputRole: Role): Side {
     }
     return { index, log, tracks, allTracks, alive, bloodlust, casts, hits }
   })
-  return { outputRole, pulls, meta, icons }
+  return { outputRole, pulls, meta, icons, spellIds }
 }
 
 /** Tracks of a moment's pull that count for an identity at that moment (target rules of 7.2). */

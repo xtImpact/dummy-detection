@@ -7,7 +7,7 @@ import { minSec, percent, pullLink } from './logic/format'
 import { gearRows, type GearRow } from './logic/similarity'
 import { openableEntries, sameEntry, statRows, statsFromRoster, type StatRow } from './logic/similarView'
 import { GEAR_SLOTS } from './logic/specs'
-import { GameIcon, SIDE, SideDot, signed } from './pieces'
+import { GameIcon, SIDE, SideDot, Wowhead, signed } from './pieces'
 import { Picker } from './Picker'
 import { useCompareSetup, type CompareSetup } from './setup'
 import { chooseOpponent } from './store'
@@ -185,7 +185,9 @@ function ItemCell({ item, same }: { item: GearItem | null; same: boolean }) {
   return (
     <span className={cx('flex items-center gap-2', same && 'font-medium')}>
       <GameIcon icon={item.icon} />
-      <span className="text-ink">{item.name || `Item ${item.id}`}</span>
+      <Wowhead item={item} className="text-ink">
+        {item.name || `Item ${item.id}`}
+      </Wowhead>
       {item.itemLevel > 0 && <span className="tabular-nums text-ink-faint">{item.itemLevel}</span>}
     </span>
   )

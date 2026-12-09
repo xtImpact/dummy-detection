@@ -1,7 +1,7 @@
 /** Small pieces shared by the Compare views: side colours, icons, spec labels. */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cx } from '../ui'
-import { iconUrl } from './logic/format'
+import { iconUrl, itemLink, itemTooltipData, spellLink } from './logic/format'
 import { spaced } from './logic/specs'
 
 /**
@@ -67,4 +67,30 @@ export function signedPercent(fraction: number): string {
 export function signed(value: number, digits = 0): string {
   const text = Math.abs(value).toFixed(digits)
   return value > 0 ? `+${text}` : value < 0 ? `−${text}` : text
+}
+
+/**
+ * A spell or item name that shows Wowhead's tooltip on hover (the script is loaded in index.html)
+ * and opens the Wowhead page on click. Without an id it is plain text.
+ */
+export function Wowhead(props: {
+  spell?: number | null
+  item?: { id: number; itemLevel: number; bonusIds?: number[]; enchant?: number; gems?: number[] } | null
+  children: ReactNode
+  className?: string
+}) {
+  const href = props.item ? itemLink(props.item.id) : spellLink(props.spell)
+  if (!href) return <span className={props.className}>{props.children}</span>
+  return (
+    <a
+      href={href}
+      data-wowhead={props.item ? itemTooltipData(props.item) : `spell=${props.spell}`}
+      target="_blank"
+      rel="noreferrer"
+      className={cx('hover:underline', props.className)}
+      onClick={(event) => event.stopPropagation()}
+    >
+      {props.children}
+    </a>
+  )
 }

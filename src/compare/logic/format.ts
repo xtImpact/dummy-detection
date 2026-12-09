@@ -44,8 +44,23 @@ export function iconUrl(icon: string | null | undefined): string | null {
   return `https://wow.zamimg.com/images/wow/icons/medium/${name}.jpg`
 }
 
-export function spellLink(spellId: number | null): string | null {
-  return spellId ? `https://www.wowhead.com/spell=${spellId}` : null
+/** Melee in the logs is id 1, which is no real spell on Wowhead. */
+export function spellLink(spellId: number | null | undefined): string | null {
+  return spellId && spellId > 1 ? `https://www.wowhead.com/spell=${spellId}` : null
+}
+
+/** What Wowhead's tooltip script reads from `data-wowhead` for a worn item. */
+export function itemTooltipData(item: { id: number; itemLevel: number; bonusIds?: number[]; enchant?: number; gems?: number[] }): string {
+  const parts = [`item=${item.id}`]
+  if (item.itemLevel > 0) parts.push(`ilvl=${item.itemLevel}`)
+  if (item.bonusIds?.length) parts.push(`bonus=${item.bonusIds.join(':')}`)
+  if (item.enchant) parts.push(`ench=${item.enchant}`)
+  if (item.gems?.length) parts.push(`gems=${item.gems.join(':')}`)
+  return parts.join('&')
+}
+
+export function itemLink(itemId: number): string | null {
+  return itemId > 0 ? `https://www.wowhead.com/item=${itemId}` : null
 }
 
 export function pullLink(code: string, fightId: number): string {

@@ -23,7 +23,20 @@ export function parseGear(raw: unknown): GearItem[] {
     name: text(item.name),
     icon: text(item.icon),
     itemLevel: num(item.itemLevel),
+    ...itemExtras(item),
   }))
+}
+
+/** Bonus ids, enchant and gems, kept only when present (Wowhead tooltips). */
+function itemExtras(item: Raw): Pick<GearItem, 'bonusIds' | 'enchant' | 'gems'> {
+  const extras: Pick<GearItem, 'bonusIds' | 'enchant' | 'gems'> = {}
+  const bonusIds = (Array.isArray(item.bonusIDs) ? item.bonusIDs : []).map((id) => num(id)).filter((id) => id > 0)
+  if (bonusIds.length) extras.bonusIds = bonusIds
+  const enchant = num(item.permanentEnchant)
+  if (enchant > 0) extras.enchant = enchant
+  const gems = list(item.gems).map((gem) => num(gem.id)).filter((id) => id > 0)
+  if (gems.length) extras.gems = gems
+  return extras
 }
 
 function parseStats(raw: unknown): Record<string, number> {

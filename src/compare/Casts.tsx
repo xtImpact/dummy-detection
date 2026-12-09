@@ -15,7 +15,7 @@ import { compareSurvival, type SurvivalComparison } from './logic/survival'
 import { specIdOf } from './logic/specs'
 import type { Interval } from './logic/stats'
 import { loadClassRules, mitigationIds, type ClassRules } from './rules'
-import { GameIcon, SIDE, SideDot, signedPercent } from './pieces'
+import { GameIcon, SIDE, SideDot, Wowhead, signedPercent } from './pieces'
 import { Picker } from './Picker'
 import { prefsOf, usePrefsVersion } from './prefs'
 import { useCompareSetup, type CompareSetup } from './setup'
@@ -530,7 +530,9 @@ function CastTable(props: TableProps & { healer: boolean; showMinor: boolean; se
                   cells={[
                     <span className="flex items-center gap-1.5">
                       <GameIcon icon={row.icon} />
-                      <span className="text-ink">{row.name}</span>
+                      <Wowhead spell={row.spellId} className="text-ink">
+                        {row.name}
+                      </Wowhead>
                       {row.kind !== 'cast' && <Pill size="sm">{row.kind === 'pet' ? 'pet' : 'proc'}</Pill>}
                     </span>,
                     cast ? <Pair a={row.mine.perMinute.toFixed(1)} b={row.theirs.perMinute.toFixed(1)} /> : null,
@@ -595,7 +597,9 @@ function HitsTable(props: TableProps) {
                   onToggle={() => props.setOpen(props.open === key ? null : key)}
                   columns={headers.length}
                   cells={[
-                    <span className="text-ink">{row.name}</span>,
+                    <Wowhead spell={row.spellId} className="text-ink">
+                      {row.name}
+                    </Wowhead>,
                     <Pair a={row.mine.perMinute.toFixed(1)} b={row.theirs.perMinute.toFixed(1)} />,
                     <Pair a={through(row.mine.through)} b={through(row.theirs.through)} />,
                     <Pair a={row.mine.perHit === null ? '–' : compactAmount(row.mine.perHit)} b={row.theirs.perHit === null ? '–' : compactAmount(row.theirs.perHit)} />,
@@ -680,7 +684,7 @@ function UptimeCard(props: { comparison: Comparison; all: boolean; setAll(v: boo
                 <td className="px-3 py-1.5">
                   <span className="flex items-center gap-1.5">
                     <GameIcon icon={row.meta.icon} />
-                    {row.meta.name}
+                    <Wowhead spell={row.meta.auraId}>{row.meta.name}</Wowhead>
                   </span>
                 </td>
                 <td className="px-3 py-1.5 text-ink-muted">{row.meta.kind === 'enemy' ? 'enemies' : row.meta.kind === 'ally' ? 'allies' : 'you'}</td>

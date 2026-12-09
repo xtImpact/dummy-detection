@@ -132,6 +132,12 @@ export interface GearItem {
   name: string
   icon: string
   itemLevel: number
+  /** item bonus ids (upgrade track, sockets, …), for the Wowhead tooltip */
+  bonusIds?: number[]
+  /** permanent enchant id */
+  enchant?: number
+  /** gem item ids */
+  gems?: number[]
 }
 
 export interface TalentPick {
