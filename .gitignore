@@ -1,0 +1,18 @@
+# Secrets
+.env
+.env.*
+
+# Local data: stored logs, Warcraft Logs answers, Compare downloads
+/data/
+
+# Parity work against the old app (speaks its field names, holds test logs)
+/parity/
+
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# Local editor/agent settings
+.claude/

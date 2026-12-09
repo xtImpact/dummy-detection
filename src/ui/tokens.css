@@ -1,0 +1,80 @@
+/*
+ * Dummy Detector design tokens.
+ * Every colour lives in the Tailwind theme, so it is both a CSS variable (var(--color-panel))
+ * and a utility (bg-panel, text-ink-muted, border-line, bg-accent/15 …).
+ */
+@theme {
+  /* Surfaces: deep blue-violet night, panels a step lighter */
+  --color-night: #0b0c1d;
+  --color-sunken: #0f1126;
+  --color-panel: #151832;
+  --color-raised: #1c2042;
+  --color-hover: #252a52;
+  --color-line: #262b4d;
+  --color-line-strong: #363c68;
+
+  /* Text */
+  --color-ink: #e8eaf8;
+  --color-ink-muted: #a9aed0;
+  --color-ink-faint: #7d82a8;
+
+  /* One cool accent for selection and primary actions */
+  --color-accent: #8ea2ff;
+  --color-accent-strong: #6d84f5;
+  --color-accent-ink: #0b0c1d;
+
+  /* Status */
+  --color-good: #3dd6a3;
+  --color-warn: #f6b64a;
+  --color-bad: #f2646f;
+  --color-info: #5ec4ea;
+
+  /* WoW class colours (standard values) */
+  --color-class-deathknight: #c41e3a;
+  --color-class-demonhunter: #a330c9;
+  --color-class-druid: #ff7c0a;
+  --color-class-evoker: #33937f;
+  --color-class-hunter: #aad372;
+  --color-class-mage: #3fc7eb;
+  --color-class-monk: #00ff98;
+  --color-class-paladin: #f48cba;
+  --color-class-priest: #ffffff;
+  --color-class-rogue: #fff468;
+  --color-class-shaman: #0070dd;
+  --color-class-warlock: #8788ee;
+  --color-class-warrior: #c69b6d;
+
+  /* Type */
+  --font-sans: 'Inter', 'Inter Variable', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  --text-caps: 0.6875rem;
+  --text-caps--line-height: 1rem;
+  --text-kpi: 1.875rem;
+  --text-kpi--line-height: 2.125rem;
+
+  /* Shape */
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.02) inset, 0 8px 24px -16px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 10px 30px -8px rgb(0 0 0 / 0.65);
+
+  --animate-dd-slide: dd-slide 1.1s ease-in-out infinite;
+
+  @keyframes dd-slide {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(250%);
+    }
+  }
+}
+
+/* Non-theme tokens */
+:root {
+  --dd-row-h: 2.375rem;
+  --dd-row-h-dense: 1.875rem;
+  --dd-focus: 0 0 0 2px var(--color-night), 0 0 0 4px color-mix(in oklab, var(--color-accent) 70%, transparent);
+  color-scheme: dark;
+}

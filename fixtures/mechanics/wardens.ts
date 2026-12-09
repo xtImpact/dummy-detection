@@ -1,0 +1,40 @@
+/** Warden pulls and the two Warden groups on the sample report (pulls 2 and 3 reach P2). */
+import type { WardensResult } from '../../src/bosses/ulatek/engine/wardens'
+
+const result: WardensResult = {
+  pulls: [
+    {
+      pull: 2, t: 215_000, deathsBefore: 0, kills: 1, killSyncMs: null,
+      players: [
+        { player: 5, damage: 21_400_000 },
+        { player: 6, damage: 19_800_000 },
+        { player: 7, damage: 17_250_000 },
+        { player: 8, damage: 15_100_000 },
+        { player: 1, damage: 6_300_000 },
+        { player: 2, damage: 5_900_000 },
+        { player: 3, damage: 1_200_000 },
+        { player: 4, damage: 900_000 },
+      ],
+      total: 87_850_000,
+    },
+    {
+      pull: 3, t: 212_000, deathsBefore: 0, kills: 2, killSyncMs: 3_400,
+      players: [
+        { player: 6, damage: 24_100_000 },
+        { player: 5, damage: 23_700_000 },
+        { player: 7, damage: 18_800_000 },
+        { player: 2, damage: 7_100_000 },
+        { player: 1, damage: 6_600_000 },
+        { player: 4, damage: 1_000_000 },
+        { player: 3, damage: 800_000 },
+      ],
+      total: 82_100_000,
+    },
+  ],
+  groups: [
+    { key: 'A', tank: 1, members: [1, 3, 7, 5] },
+    { key: 'B', tank: 2, members: [8, 6, 4, 2] },
+  ],
+}
+
+export default result
