@@ -5,6 +5,7 @@
 import type { ComponentType } from 'react'
 import type { PanelDef, PullColumn } from '../../../contracts/boss'
 import { PANEL_SLUG } from '../definition'
+import { AssignmentsPanel } from './assignmentsPanel'
 import { EggDamagePanel } from './eggDamagePanel'
 import { HeartPanel } from './heartPanel'
 import { heartDamageOfPull } from './heartSelect'
@@ -17,12 +18,13 @@ export const overviewPanels: PanelDef[] = [
   { slug: PANEL_SLUG.heart, label: 'Heart', Panel: HeartPanel, phaseFilter: true },
 ]
 
-/** Mechanics / P2, in order: Blight Vein, Malice Kicks, Wardens, Avoidables. */
+/** Mechanics / P2, in order: Blight Vein, Malice Kicks, Wardens, Avoidables, Assignments. */
 export const p2Panels: PanelDef[] = [
   { slug: PANEL_SLUG.blightVein, label: 'Blight Vein', Panel: BlightVeinPanel },
   { slug: PANEL_SLUG.malice, label: 'Malice Kicks', Panel: MaliceKicksPanel },
   { slug: PANEL_SLUG.wardens, label: 'Wardens', Panel: WardensPanel },
   { slug: PANEL_SLUG.avoidables, label: 'Avoidables', Panel: P2AvoidablesPanel },
+  { slug: PANEL_SLUG.assignments, label: 'Assignments', Panel: AssignmentsPanel },
 ]
 
 /** Mechanics / P3, in order: Burn, Echo Kicks, Avoidables. */

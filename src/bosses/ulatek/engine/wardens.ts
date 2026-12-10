@@ -20,6 +20,8 @@ export interface WardenPull extends Moment {
   /** damage to the Wardens from P2 start to the pull end */
   players: DamageByPlayer[]
   total: number
+  /** who worked on which Warden in this pull (spec 4.1), in the order the sides formed */
+  sides: { instance: number; players: number[] }[]
 }
 
 export interface WardensResult {
@@ -41,9 +43,10 @@ export const wardens: MechanicModule<WardensResult, PhaseDamage[]> = {
   analyze(encounter, extra) {
     const damage = new Map((extra ?? []).map((entry) => [entry.pull, entry]))
     const pulls: WardenPull[] = []
-    for (const attempt of encounter.attempts) {
+    const pullSides = encounter.attempts.map((attempt) => wardenSides(attempt, encounter).sides)
+    encounter.attempts.forEach((attempt, index) => {
       const start = attempt.phaseStart(PHASE.p2)
-      if (start === null) continue
+      if (start === null) return
       const deaths = attempt.events
         .filter((event) => event.type === 'death' && encounter.roster.isNamed(event.targetID, [NPC_NAME.doomscaleWarden]))
         .map((event) => event.timestamp)
@@ -54,9 +57,9 @@ export const wardens: MechanicModule<WardensResult, PhaseDamage[]> = {
         killSyncMs: deaths.length >= 2 ? deaths[1] - deaths[0] : null,
         players: entry?.players ?? [],
         total: entry?.total ?? 0,
+        sides: pullSides[index].map((side) => ({ instance: side.instance, players: side.players })),
       })
-    }
-    const pullSides = encounter.attempts.map((attempt) => wardenSides(attempt, encounter).sides)
+    })
     return { pulls, groups: wardenGroups(pullSides, encounter.logTanks, encounter.roster) }
   },
 }

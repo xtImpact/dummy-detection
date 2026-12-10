@@ -77,6 +77,8 @@ export const SPELL = {
   acidicExpulsion: 1313531,
   petrifyingSting: 1303414,
   virulentSpit: 1302982,
+  /** the big egg carried in Phase 2 (a debuff on the carrier) */
+  doomscaleShell: 1300312,
 } as const
 
 /** Abilities Warcraft Logs only names: matched by a lower-case part of the name. */
@@ -84,6 +86,7 @@ export const SPELL_NAME_PART = {
   viciousEchoes: 'vicious echoes',
   serpentsBite: "serpent's bite",
   volatilePurge: 'volatile purge',
+  anguishedCry: 'anguished cry',
 } as const
 
 export const TANK_SIGNALS = {
@@ -116,6 +119,8 @@ export const MECHANIC = {
   echoInterrupts: 'echoInterrupts',
   p3Avoidable: 'p3Avoidable',
   eggDamage: 'eggDamage',
+  p2EggCarries: 'p2EggCarries',
+  anguishedCryInterrupts: 'anguishedCryInterrupts',
 } as const
 
 export const P1_MECHANIC_ORDER = [MECHANIC.eggCarriers, MECHANIC.waves, MECHANIC.soaks, MECHANIC.tankDuty]
@@ -129,6 +134,8 @@ export const REST_MECHANIC_ORDER = [
   MECHANIC.echoInterrupts,
   MECHANIC.p3Avoidable,
   MECHANIC.eggDamage,
+  MECHANIC.p2EggCarries,
+  MECHANIC.anguishedCryInterrupts,
 ]
 
 /** Egg NPCs per phase, with how many of the last to die in each wave are marked. */
@@ -152,4 +159,5 @@ export const PANEL_SLUG = {
   echoes: 'echoes',
   eggDamage: 'egg-damage',
   heart: 'heart',
+  assignments: 'assignments',
 } as const

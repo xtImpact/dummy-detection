@@ -5,10 +5,12 @@ import type { AskReport, TableRequest, WclEvent } from '../../../contracts/wcl'
 import { buildEncounter } from '../../../engine/encounter'
 import { MECHANIC, NPC, PHASES, REST_MECHANIC_ORDER, SPELL, TANK_SIGNALS } from '../definition'
 import { blightVein } from './blightVein'
+import { anguishedCryInterrupts } from './anguishedCryInterrupts'
 import { echoInterrupts } from './echoInterrupts'
 import { eggDamage } from './eggDamage'
 import { maliceInterrupts } from './maliceInterrupts'
 import { p2Avoidable } from './p2Avoidable'
+import { p2EggCarries } from './p2EggCarries'
 import { p3Avoidable } from './p3Avoidable'
 import { p3Burn } from './p3Burn'
 import { heartCompareWindows, restMechanics } from './rest'
@@ -243,8 +245,12 @@ describe('wardens', () => {
     const extra = await wardens.fetchExtra!(encounter, ask)
     const result = wardens.analyze(encounter, extra)
     expect(result.pulls).toEqual([
-      { pull: 1, t: 100_000, deathsBefore: 1, kills: 2, killSyncMs: 3400, players: [{ player: 1, damage: 600 }, { player: 3, damage: 400 }], total: 1000 },
-      { pull: 3, t: 100_000, deathsBefore: 0, kills: 1, killSyncMs: null, players: [], total: 0 },
+      {
+        pull: 1, t: 100_000, deathsBefore: 1, kills: 2, killSyncMs: 3400,
+        players: [{ player: 1, damage: 600 }, { player: 3, damage: 400 }], total: 1000,
+        sides: [{ instance: 1, players: [1] }, { instance: 2, players: [3] }],
+      },
+      { pull: 3, t: 100_000, deathsBefore: 0, kills: 1, killSyncMs: null, players: [], total: 0, sides: [] },
     ])
     expect(result.groups).toEqual([
       { key: 'A', tank: 1, members: [1] },
@@ -283,6 +289,53 @@ describe('Malice and Vicious Echoes', () => {
     })
     const records = echoInterrupts.analyze(encounter, undefined)
     expect(records.map((r) => [r.kind, r.side.key, r.t])).toEqual([['wentOff', 'all', 120_000]])
+  })
+})
+
+describe('Anguished Cry', () => {
+  it('puts every kick on the one raid side, matched by name', () => {
+    const encounter = encounterOf({
+      abilities: [{ id: 1_400_020, name: 'Anguished Cry' }],
+      streams: {
+        bossRequested: [
+          ev('interrupt', 130_000, 1, { sourceID: 4, targetID: BOSS, targetInstance: 2, abilityGameID: 147362, extraAbilityGameID: 1_400_020 }),
+          ev('cast', 145_000, 1, { sourceID: BOSS, sourceInstance: 3, abilityGameID: 1_400_020 }),
+        ],
+      },
+    })
+    const records = anguishedCryInterrupts.analyze(encounter, undefined)
+    expect(anguishedCryInterrupts.requests).toEqual([{ stream: 'abilityNamed', contains: ['anguished cry'] }])
+    expect(records.map((r) => [r.kind, r.side.key, r.player, r.t])).toEqual([
+      ['kick', 'all', 4, 130_000],
+      ['wentOff', 'all', null, 145_000],
+    ])
+  })
+})
+
+// ---------------------------------------------------------------- P2 egg carries
+
+describe('p2EggCarries', () => {
+  it('records each Doomscale and Noxious Shell pickup from the P2 start, with how long it was held', () => {
+    const shell = (type: 'applydebuff' | 'removedebuff', time: number, target: number, id: number) =>
+      ev(type, time, 1, { sourceID: BOSS, targetID: target, abilityGameID: id })
+    const encounter = encounterOf({
+      streams: {
+        bossRequested: [
+          shell('applydebuff', 90_000, 3, SPELL.noxiousShell),
+          shell('removedebuff', 95_000, 3, SPELL.noxiousShell),
+          shell('applydebuff', 150_000, 3, SPELL.noxiousShell),
+          shell('applydebuff', 160_000, 4, SPELL.doomscaleShell),
+          shell('removedebuff', 165_500, 4, SPELL.doomscaleShell),
+          shell('applydebuff', 170_000, 60, SPELL.doomscaleShell),
+          shell('removedebuff', 171_000, 3, SPELL.noxiousShell),
+        ],
+      },
+    })
+    expect(p2EggCarries.requests).toEqual([{ stream: 'ability', ids: [SPELL.doomscaleShell, SPELL.noxiousShell] }])
+    expect(p2EggCarries.analyze(encounter, undefined)).toEqual([
+      { pull: 1, t: 150_000, deathsBefore: 0, player: 3, egg: 'small', heldMs: 21_000 },
+      { pull: 1, t: 160_000, deathsBefore: 0, player: 4, egg: 'big', heldMs: 5_500 },
+    ])
   })
 })
 

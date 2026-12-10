@@ -5,11 +5,13 @@
  */
 import type { BossModule, MechanicModule } from '../../../contracts/boss'
 import { blightVein } from './blightVein'
+import { anguishedCryInterrupts } from './anguishedCryInterrupts'
 import { echoInterrupts } from './echoInterrupts'
 import { eggDamage } from './eggDamage'
 import { heart, heartCompareWindows as heartWindowsRule } from './heart'
 import { maliceInterrupts } from './maliceInterrupts'
 import { p2Avoidable } from './p2Avoidable'
+import { p2EggCarries } from './p2EggCarries'
 import { p3Avoidable } from './p3Avoidable'
 import { p3Burn } from './p3Burn'
 import { wardens } from './wardens'
@@ -24,6 +26,8 @@ export const restMechanics: MechanicModule<any, any>[] = [
   echoInterrupts,
   p3Avoidable,
   eggDamage,
+  p2EggCarries,
+  anguishedCryInterrupts,
 ]
 
 /** Heart windows of any fight, from its Venomous Heart / Rage of the Shackled buff events. */

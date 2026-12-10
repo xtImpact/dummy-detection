@@ -676,6 +676,25 @@ Empty state: no pull in scope reached P2 (death limit counted at P2 start).
 
 The avoidable-hit panel (8.2) for `p2Avoidable` (Acidic Burst, Acidic Expulsion, Petrifying Sting, Virulent Spit), split by P2 groups. Empty state: no such hit in scope.
 
+### 5.6 Assignments (rulings 17)
+
+One assignments note for the raid, pasted once (stored in the browser with the use chosen per line). Data: `wardens` pulls with their sides, `p2EggCarries`, `anguishedCryInterrupts`.
+
+**Reading the note** (any format; Viserio's exact export is not known yet). Colour codes are removed; raid markers (`{star}`, `{rt1}`, …) become their names. Names are matched as in 6.1 (spellings), against the players of the shown nights.
+1. `intstart` … `intend`: every non-empty line between them is one kick line ("Kick N" plus its markers); words that are not players are listed as unknown names (role words such as healer, melee or group2 are not).
+2. An NSRT line (it has a `tag:`, `text:`, `time:`, `ph:`, `spellid:`, `assign:`, `EncounterID:` or `invitelist:` field, fields separated by `;`): `EncounterID` and `invitelist` lines are skipped; the players are those in `tag:` (other words unknown) and in `assign:`; the label is `text:` (else the rest of `assign:`, else "Spell N"); with a `time:` the line shows "P<ph> m:ss" (phase 1 when missing).
+3. Any other line: the players named on it; the other words are its label. A line without players is the heading of the lines below it (until the next heading or a kick block).
+
+Each line has a key (heading, label, repeat number) and a guessed use, the first that fits the heading and label: kick lines → kick; "egg(s)" with "big" or "doomscale" → Doomscale egg, with "small" → small eggs, else not checked; "left" → side A; "right" → side B; "side(s)" → side A, then side B, then not checked; "intermission", "shattering" or "tentacle(s)" → Shattering group 1, 2, 3 in order, then not checked; else not checked. The user can change any line's use. Players of lines with the same use are merged; kick lines stay one per line, in note order; a side is labelled by its first line.
+
+**Sides** (shown when a side has players): per `wardens` pull in scope with sides, the note's side A is matched to whichever of the pull's sides gives more players on their assigned side (ties: the first side formed). Per player: pulls on the assigned side, pulls on the other side (incidents), P2 pulls with a side; players fighting but not in the note are listed after the assigned ones. Title pills: pulls, players on the other side (bad > 0).
+
+**Doomscale eggs / Small eggs in P2**: per pull in scope where that egg was carried: each carrier counts once per pull; an assigned player who did not carry it in such a pull gets "left to others" (incident at the pull's first carry); carriers not in the note are flagged. Assigned players come first.
+
+**Anguished Cry kick order** (shown when the note has kick lines): the casts in scope, numbered per pull in time order across all Doomscales; cast N is compared with kick line N: kicked by a player of that line (good), kicked by someone else (warning), went off (bad), or past the end of the order. Empty: no Anguished Cry in scope yet.
+
+Empty panel (nothing assigned): a note meaning paste the raid's assignments, for example the Viserio export for NSRT or MRT.
+
 ---
 
 ## 6. Mechanics — Intermission: Shattering Soaks
@@ -691,6 +710,9 @@ Subtitle meaning: three rotating groups (round 1 = soaks 1–3, round 2 = 4–6)
 KPIs, group tables (rest table named "unassigned"), timeline and the error toggle: as 4.4. Empty (no Shattering soak in scope): group preview, then a note meaning no pull reached the Shattering; double soaks and zero soaks are flagged from the first pull, full groups after two rounds, and a note can be pasted now.
 
 ### 6.1 Groups note
+
+Without a groups note of its own, the Shattering groups of the assignments note (5.6) are used, with an info pill saying so; a note pasted here wins.
+
 
 A button toggles a drawer (highlighted while open or while a note is active). The drawer: an explanation that three groups can be pasted (e.g. from an MRT note; colour codes, raid-icon tags and accented letters are handled), an empty note means auto-detection; a button that fills the editor with the detected groups as three lines "Group N: name name …" (shown only when rounds observed > 0); a text area; a live preview of the parse: per group "Group N: K players" (info when K > 0), and a warning pill listing names not in the roster; or a dim line meaning no names recognised; a reset button (shown when a note is saved) that clears it; an apply button (disabled when no name was recognised) that saves the text.
 

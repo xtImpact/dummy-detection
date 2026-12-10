@@ -11,6 +11,8 @@ import { SPELL } from '../definition'
 import type { SoakRecord } from '../engine/soaks'
 import { Count, NameChip, goodWhenZero } from './p1Pieces'
 import { classIn, classOfName, deathLimitText, itemKey, nameIn, type Item } from './p1Select'
+import { assignedGroupsNote } from './assignmentsCheck'
+import { useAssignments } from './assignmentsPanel'
 import { groupsAsNote, isNoteActive, parseGroupsNote } from './soaksNote'
 import {
   expectedGroupLabel,
@@ -48,14 +50,19 @@ export function ShatteringSoaksPanel() {
   const [text, setText, clearText] = useStoredSetting<string>(SHATTERING_NOTE_KEY, '')
   const [open, setOpen] = useState(false)
   const roster = noteRoster(reports)
-  const saved = text.trim() === '' ? null : parseGroupsNote(text, roster)
+  const own = text.trim() === '' ? null : parseGroupsNote(text, roster)
+  // a groups note pasted here wins; else the Shattering groups of the P2 assignments note
+  const { assignments } = useAssignments()
+  const fromAssignments = isNoteActive(own) ? null : assignedGroupsNote(assignments)
+  const saved = isNoteActive(own) ? own : fromAssignments
   const view = selectShatteringSoaks(reports, scope, saved)
-  const noteActive = isNoteActive(saved)
+  const noteActive = isNoteActive(own)
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <ConfidencePill view={view} />
+        {fromAssignments && <Pill tone="info">Groups from the P2 assignments note</Pill>}
         <Button size="sm" variant={open || noteActive ? 'primary' : 'secondary'} icon={NotebookPen} onClick={() => setOpen(!open)}>
           Groups note
         </Button>

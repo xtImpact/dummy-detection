@@ -26,6 +26,7 @@ import {
 } from './heartSelect'
 import { blightInScope, blightRows, maliceInScope, p2Strip, p3Strip, selectP2Groups, wentOffBeyondLimit } from './restSelect'
 import { P2Summary, P3Summary, overviewPanels, p2Panels, p3Panels, restPullColumns } from './rest'
+import { intermissionPanels } from './p1'
 
 const scope = (patch: Partial<Scope> = {}): Scope => ({ ...DEFAULT_SCOPE, ...patch })
 const reports = [fixtureReport]
@@ -222,7 +223,7 @@ describe('rest panels render', () => {
       ['egg-damage', true],
       ['heart', true],
     ])
-    expect(p2Panels.map((p) => p.slug)).toEqual(['blight-vein', 'malice', 'wardens', 'avoidables'])
+    expect(p2Panels.map((p) => p.slug)).toEqual(['blight-vein', 'malice', 'wardens', 'avoidables', 'assignments'])
     expect(p3Panels.map((p) => p.slug)).toEqual(['burn', 'echoes', 'avoidables'])
   })
 
@@ -253,5 +254,35 @@ describe('rest panels render', () => {
     expect(render(byLabel('Burn'), empty)).toContain('No pull in scope reached Phase 3')
     expect(render(byLabel('Echo Kicks'), empty)).toContain('No Vicious Echoes in scope')
     expect(render(byLabel('Avoidables', p3Panels), empty)).toContain('No avoidable Phase 3 hit')
+    expect(render(byLabel('Assignments'))).toContain('No assignments yet')
+  })
+
+  it('checks a saved assignments note, and gives its Shattering groups to the soak check', () => {
+    const note = [
+      'Sides',
+      'Left: Brakka Mirelle Oduya Quillon',
+      'Right: Ysolde Sèverine Tavish Kestrel',
+      'Doomscale egg: Quillon',
+      'intstart',
+      'Oduya',
+      'intend',
+      'Intermission',
+      '{star} Brakka Quillon',
+      '{circle} Mirelle Sèverine Ysolde',
+      '{diamond} Tavish',
+    ].join('\n')
+    const store = new Map([['dd:assignments.note', JSON.stringify({ text: note, uses: {} })]])
+    const previous = globalThis.localStorage
+    globalThis.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: () => {}, removeItem: () => {} } as unknown as Storage
+    try {
+      const html = render(p2Panels.find((p) => p.label === 'Assignments')!.Panel)
+      expect(html).toContain('1 on the other side')
+      expect(html).toContain('Doomscale eggs')
+      // pull 2's kick came after its called wipe, so only pull 3's casts count by default
+      expect(html).toContain('kicked by someone else')
+      expect(render(intermissionPanels[0].Panel)).toContain('Groups from the P2 assignments note')
+    } finally {
+      globalThis.localStorage = previous
+    }
   })
 })

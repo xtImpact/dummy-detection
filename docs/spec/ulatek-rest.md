@@ -59,6 +59,8 @@ Phases, in order, with the ids WCL uses in a fight's `phaseTransitions`:
 | Malice damage | 1290991 | damage of a Malice that went off |
 | Acidic Burst / Acidic Expulsion / Petrifying Sting / Virulent Spit | 1301800 / 1313531 / 1303414 / 1302982 | P2 avoidable |
 | Vicious Echoes (P3 cast to interrupt; known by name only) | name contains "vicious echoes" | Echo interrupts |
+| Anguished Cry (P2 Doomscale cast to interrupt; known by name only) | name contains "anguished cry" | Anguished Cry interrupts |
+| Doomscale Shell (big egg carried in P2) / Noxious Shell (small egg) | 1300312 / 1307612 | P2 egg carries |
 | Serpent's Bite, Volatile Purge (known by name only) | name contains "serpent's bite" / "volatile purge" | P3 avoidable |
 | Melee | 1 | excluded from heart switch detection |
 
@@ -326,6 +328,17 @@ One record per pull that reached P2:
 | Warden kills | number of `death` events of actors named "Doomscale Warden" in the pull (any time) |
 | kill sync | second Warden death time − first, in ms, when there are at least two; else none |
 | players / total | from 2.4 |
+| sides | the pull's Warden sides (4.1) in the order they formed: instance number and players by name |
+
+### 4.6 Phase 2 egg carries (mechanic `p2EggCarries`)
+
+Declares an `ability` request for Doomscale Shell 1300312 (the big egg; a debuff on its carrier) and Noxious Shell 1307612 (the small eggs).
+
+Per pull that reached P2, every `applydebuff` of either id on a player at or after the P2 start is one record: moment = the application, player, egg = big (1300312) or small (1307612), held = ms until the next `removedebuff` of the same id on the same player, or none when it is not removed before the pull ends. Seen in the logs of 2026-12: one apply and one remove per carry; the big egg 3 times in 9 P2 pulls, the small eggs 29 times.
+
+### 4.7 Anguished Cry interrupts (mechanic `anguishedCryInterrupts`)
+
+Interrupts builder (2.2) with: cast = abilities whose name contains "anguished cry" (cast by the Doomscales of P2), no damage id, and one side for everybody, as Vicious Echoes (5.2). Not seen in a log yet (2026-12); the guides describe three kickers per Doomscale.
 
 ---
 

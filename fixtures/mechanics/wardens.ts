@@ -16,6 +16,10 @@ const result: WardensResult = {
         { player: 4, damage: 900_000 },
       ],
       total: 87_850_000,
+      sides: [
+        { instance: 1, players: [1, 3, 7, 5] },
+        { instance: 2, players: [8, 6, 4, 2] },
+      ],
     },
     {
       pull: 3, t: 212_000, deathsBefore: 0, kills: 2, killSyncMs: 3_400,
@@ -29,6 +33,11 @@ const result: WardensResult = {
         { player: 3, damage: 800_000 },
       ],
       total: 82_100_000,
+      // the sides formed the other way round, and Oduya (7) fought on Ysolde's side
+      sides: [
+        { instance: 2, players: [7, 6, 4, 2] },
+        { instance: 1, players: [1, 3, 5] },
+      ],
     },
   ],
   groups: [
