@@ -1,8 +1,9 @@
 # Dummy Detector behind Caddy (automatic HTTPS). Settings come from .env; see docs/hosting.md.
+# The app is the image published by each release; deploy/update.sh pulls new ones.
+# To build it from this folder instead, add compose.build.yaml (docs/hosting.md).
 services:
   app:
-    build: .
-    image: dummy-detector
+    image: ghcr.io/xtimpact/dummy-detection:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     environment:

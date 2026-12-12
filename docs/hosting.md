@@ -19,6 +19,10 @@ How it fits together: two Docker containers. **app** is Dummy Detector itself: i
 pages, talks to Warcraft Logs and keeps the logs in a Docker volume. **caddy** is the front door:
 it handles HTTPS and passes requests on to the app. Only Caddy is reachable from the internet.
 
+New versions come as a ready-made app image that GitHub builds for each release. The server
+checks for one every 15 minutes and switches to it by itself (section 8), so after setting it up
+you never need to log in to update.
+
 ---
 
 ## 1. What you need
@@ -76,28 +80,17 @@ ufw allow 443
 ufw --force enable
 ```
 
-## 4. Copy Dummy Detector to the server
+## 4. Get the server files
 
-**From your PC**, in PowerShell, in the Dummy Detector folder, pack the current version (only
-committed files, without your logs or keys) and copy it over:
-
-```powershell
-git archive --format=tar.gz -o dummy-detector.tar.gz HEAD
-```
-
-```powershell
-scp dummy-detector.tar.gz root@203.0.113.10:
-```
-
-**On the server**, unpack it:
+Still **on the server**, download the project's files:
 
 ```bash
-mkdir -p ~/dummy-detector
-tar -xzf ~/dummy-detector.tar.gz -C ~/dummy-detector
+git clone https://github.com/xtImpact/dummy-detection.git ~/dummy-detector
 cd ~/dummy-detector
 ```
 
-Once the project is on GitHub, `git clone <address> ~/dummy-detector` does the same.
+The server builds nothing. From these files it only uses `compose.yaml`, the `deploy` folder and
+`.env.example`; the app itself is downloaded as a finished image.
 
 ## 5. Fill in the settings
 
@@ -132,10 +125,10 @@ chmod 600 .env
 ## 6. Start it
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
-The first time takes a few minutes: it builds the app and Caddy gets the HTTPS certificate.
+The first time takes a minute: it downloads the app image and Caddy gets the HTTPS certificate.
 Check that both containers are up:
 
 ```bash
@@ -173,17 +166,51 @@ docker run --rm -v dummy-detector-data:/data -v ~/dd-data.tar.gz:/dd-data.tar.gz
 docker compose start app
 ```
 
+## 8. Automatic updates
+
+Have the server look for a new release every 15 minutes:
+
+```bash
+(crontab -l 2>/dev/null; echo "*/15 * * * * $HOME/dummy-detector/deploy/update.sh >> $HOME/dd-update.log 2>&1") | crontab -
+```
+
+Each time, `deploy/update.sh` downloads the app image of the newest release. Only when that image
+is new does it restart the app (a few seconds offline) and write a line to `~/dd-update.log`.
+Caddy, your settings and the stored logs are left alone. Run it once by hand to check that it
+works; it prints nothing when the app is already up to date:
+
+```bash
+~/dummy-detector/deploy/update.sh
+```
+
+**Which releases the server follows** is `IMAGE_TAG` in `.env`: `latest` (the default) follows
+every release, `0.2` only the fixes of 0.2 (0.2.1, 0.2.2, …), and an exact version like `0.2.1`
+stays on it. **To go back** to an earlier version, set `IMAGE_TAG` to that version and run
+`~/dummy-detector/deploy/update.sh`.
+
+**To stop automatic updates:**
+
+```bash
+crontab -l | grep -v dummy-detector/deploy/update.sh | crontab -
+```
+
+`compose.yaml`, the Caddy settings and the update script change rarely. When a release says
+they did, fetch them and apply them:
+
+```bash
+cd ~/dummy-detector
+git pull
+docker compose up -d
+```
+
 ---
 
 ## Day to day
 
-**Update to a new version.** Copy and unpack the new archive like in step 4 (your `.env` is
-kept, because the archive does not contain one), then rebuild:
+**Update right away** instead of waiting up to 15 minutes:
 
 ```bash
-cd ~/dummy-detector
-tar -xzf ~/dummy-detector.tar.gz -C ~/dummy-detector
-docker compose up -d --build --force-recreate
+~/dummy-detector/deploy/update.sh
 ```
 
 **Change the password.** Edit `SITE_PASSWORD` in `.env`, then restart the app with it:
@@ -225,12 +252,57 @@ as on your own computer.
 
 ---
 
+## Making a release (on your PC)
+
+A release publishes a new app image, and every server with automatic updates switches to it. In
+PowerShell in the Dummy Detector folder, with all changes committed:
+
+```powershell
+npm version patch -m "Release %s"
+```
+
+Use `patch` for fixes (0.1.0 → 0.1.1) and `minor` for new features (0.1.1 → 0.2.0). It writes
+the new version into `package.json`, commits that and tags it `v0.1.1`. Then send the commit and
+the tag to GitHub:
+
+```powershell
+git push --follow-tags
+```
+
+On GitHub, the repository's **Actions** tab shows the **Release** run: first the type check, tests
+and builds, then the app image for Intel/AMD and ARM servers, then a page under **Releases**
+listing the commits since the previous release. It takes about 5 to 10 minutes; servers pick it
+up within 15 minutes after that. If a check fails, nothing is published: fix the problem and make
+the next version.
+
+**Once, after the first release:** GitHub may keep the new image private, and servers cannot
+download a private image. On GitHub, open your profile, **Packages**, **dummy-detection**,
+**Package settings**, and under **Change visibility** choose **Public**. The code is public
+already, so this shows nothing new.
+
+Every push to `main` and every pull request also runs the checks (the **Checks** run), without
+publishing anything. GitHub emails you when they fail.
+
+## Building it yourself
+
+To run your own changes on the server without making a release, copy the project there (step 4,
+or `git archive --format=tar.gz -o dummy-detector.tar.gz HEAD` and `scp` from your PC) and build
+the app on the server. It needs 2 GB of memory:
+
+```bash
+docker compose -f compose.yaml -f compose.build.yaml up -d --build --force-recreate
+```
+
+Stop automatic updates first (section 8), or the next check switches back to the published
+image. To return to the published image: `docker compose up -d --force-recreate app`.
+
 ## Using Podman instead of Docker
 
 Everything works the same with Podman and `podman-compose`: write `podman` where the guide says
-`docker`, for example `podman compose up -d --build`. The `--force-recreate` in the update and
-password commands matters with Podman: without it, `podman-compose` keeps the old container
-running. Podman ignores the image's health check, so `podman compose ps` shows no "(healthy)".
+`docker`, for example `podman compose up -d`. `deploy/update.sh` uses Podman by itself when Docker
+is not installed. The `--force-recreate` in the commands matters with Podman: without it,
+`podman-compose` keeps the old container running. Podman ignores the image's health check, so
+`podman compose ps` shows no "(healthy)".
 
 ## Trying the hosted version on your own PC
 
@@ -258,7 +330,9 @@ is unchanged.
 | The app keeps restarting, and its log mentions `SITE_PASSWORD` | `SITE_PASSWORD` is empty in `.env`. The app refuses to run on the internet without one. |
 | "Too many wrong passwords" | That address typed a wrong password 10 times. It can try again after 15 minutes. |
 | Opening a log says the Warcraft Logs keys are missing | `WCL_CLIENT_ID` or `WCL_CLIENT_SECRET` is empty in `.env`. Fix it, then `docker compose up -d --force-recreate app`. |
-| The build fails with "Killed" or out of memory | The server has too little memory for the build. Use one with 2 GB, or add swap space. |
+| `docker compose up` or `update.sh` says `denied` or `unauthorized` for `ghcr.io/xtimpact/dummy-detection` | The image is still private. Make it public (see "Making a release"). |
+| A release is out, but `~/dd-update.log` shows nothing | Check that `crontab -l` lists `update.sh`, and run `~/dummy-detector/deploy/update.sh` by hand to see any error. The Release run on GitHub must have finished. |
+| Building it yourself fails with "Killed" or out of memory | The server has too little memory for the build. Use one with 2 GB, or add swap space. |
 
 ## Settings reference
 
@@ -273,4 +347,5 @@ The app reads these environment variables. `compose.yaml` sets the first group f
 | `SITE_PASSWORD` | none | The shared password. Without it the site only answers on this computer. |
 | `WCL_CLIENT_ID`, `WCL_CLIENT_SECRET` | none | Warcraft Logs keys, from `.env` or the environment. |
 | `DOMAIN` | none | Used by Caddy only: the site's address. |
+| `IMAGE_TAG` | `latest` | Used by `compose.yaml` and `deploy/update.sh`: which release the server runs (section 8). |
 | `ALLOW_OPEN` | off | `1` lets the app listen beyond this computer without a password. Only for a private network you trust. |

@@ -30,7 +30,7 @@ Stored logs live in `data/` and are deleted 30 days after you last opened them, 
 
 ## Hosting
 
-A Docker setup with automatic HTTPS (Caddy) and a shared site password is included. [docs/hosting.md](docs/hosting.md) walks through renting a server, pointing a domain at it, starting it, updating and backups.
+A Docker setup with automatic HTTPS (Caddy) and a shared site password is included. [docs/hosting.md](docs/hosting.md) walks through renting a server, pointing a domain at it, starting it, automatic updates and backups. Releases are made with `npm version` and `git push --follow-tags`; GitHub then publishes the app image and servers switch to it by themselves.
 
 ## Develop
 

@@ -1,0 +1,8 @@
+# Build the app from this folder instead of using the published image:
+#   docker compose -f compose.yaml -f compose.build.yaml up -d --build --force-recreate
+# Do not run deploy/update.sh then: it switches the app back to the published image
+# (docs/hosting.md, "Building it yourself").
+services:
+  app:
+    build: .
+    image: dummy-detector:local

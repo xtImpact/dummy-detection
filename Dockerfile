@@ -1,6 +1,7 @@
 # Dummy Detector, hosted (docs/hosting.md).
-# Build stage: install the tools, type-check, build the app and the server bundle.
-FROM node:24-alpine AS build
+# Build stage: install the tools, type-check, build the app and the server bundle. The output is
+# plain JavaScript, so it is built once on the builder's own platform, also for ARM images.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci
