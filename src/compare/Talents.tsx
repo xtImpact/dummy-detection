@@ -9,6 +9,7 @@ import { spaced } from './logic/specs'
 import { GameIcon } from './pieces'
 import { Picker } from './Picker'
 import { useCompareSetup } from './setup'
+import { TalentsFolio } from './Folio'
 import { TalentTreeView } from './TalentTreeView'
 
 declare global {
@@ -52,6 +53,7 @@ export function TalentsView() {
       )}
       {me && !otherSpec && <TalentsBody setup={setup} />}
       {me && !otherSpec && topList.loading && <LoadingLine />}
+      {me && <TalentsFolio setup={setup} />}
     </div>
   )
 }

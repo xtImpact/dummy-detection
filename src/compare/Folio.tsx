@@ -1,9 +1,10 @@
-/** Omnium Folio card on Casts & buffs (spec compare.md 11.4, 7.12). */
+/** Omnium Folio card on the Talents tab (spec compare.md 11.2, 7.12). */
 import type { CastLog } from '../contracts/api'
-import { Card, Pill, Tooltip } from '../ui'
-import type { Comparison } from './logic/analysis'
+import { Card, LoadingLine, Pill, Tooltip } from '../ui'
+import { compareUrl, useCompare } from './api'
 import { FOLIO_ROWS, readFolio, type FolioPick, type FolioRow } from './logic/folio'
 import { GameIcon, SideDot, Wowhead } from './pieces'
+import type { CompareSetup } from './setup'
 
 /** Shares under 1 % keep two decimals: in raids the rune damage is tiny. */
 export function shareText(share: number): string {
@@ -16,16 +17,6 @@ function detailOf(pick: FolioPick): string | null {
   if (pick.healingShare !== null) return `${shareText(pick.healingShare)} of healing`
   if (pick.procsPerMinute !== null) return `${pick.procsPerMinute.toFixed(1)} procs a minute`
   return null
-}
-
-function uniqueLogs(logs: CastLog[]): CastLog[] {
-  const seen = new Set<string>()
-  return logs.filter((log) => {
-    const key = `${log.code}:${log.fightId}:${log.playerId}`
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
 }
 
 function Cell({ row, pulls }: { row: FolioRow; pulls: number }) {
@@ -67,11 +58,35 @@ function Cell({ row, pulls }: { row: FolioRow; pulls: number }) {
   )
 }
 
-export function FolioCard({ comparison, theirName }: { comparison: Comparison; theirName: string }) {
-  const mine = readFolio(uniqueLogs(comparison.usable.map((pair) => pair.mine)))
-  const theirs = readFolio(uniqueLogs(comparison.usable.map((pair) => pair.theirs)))
-  if (!mine.anySeen && !theirs.anySeen) return null
+/** The Folio of the selected pull on the Talents tab: mine, and the raid member's or the chosen top player's when there is one. */
+export function TalentsFolio({ setup }: { setup: CompareSetup }) {
+  const { me, report, pull, mate, reference } = setup
+  const entry = reference?.kind === 'top' ? reference.entry : null
+  const mineUrl = me && report && pull ? compareUrl('castlog', { code: report.log.code, fight: pull.fightId, name: me.name, server: me.server, role: me.role }) : null
+  const theirUrl =
+    me && report && pull
+      ? mate
+        ? compareUrl('castlog', { code: report.log.code, fight: pull.fightId, name: mate.name, server: mate.server, role: mate.role })
+        : entry
+          ? compareUrl('castlog', { code: entry.code, fight: entry.fightId, name: entry.name, server: entry.server, role: me.role })
+          : null
+      : null
+  const mine = useCompare<'castlog'>(mineUrl)
+  const theirs = useCompare<'castlog'>(theirUrl)
+  if (!mineUrl) return null
+  if (mine.loading || (theirUrl && theirs.loading)) return <LoadingLine active />
+  if (!mine.data) return null
+  const theirName = mate?.name ?? entry?.name ?? null
+  return <FolioCard mine={[mine.data]} theirs={theirUrl && theirs.data ? [theirs.data] : null} theirName={theirName} />
+}
+
+/** One column per player; `theirs` null shows only mine. */
+export function FolioCard(props: { mine: CastLog[]; theirs: CastLog[] | null; theirName: string | null }) {
+  const mine = readFolio(props.mine)
+  const theirs = props.theirs ? readFolio(props.theirs) : null
+  if (!mine.anySeen && !theirs?.anySeen) return null
   const differs = (i: number) => {
+    if (!theirs) return false
     const a = mine.rows[i]
     const b = theirs.rows[i]
     if (a.status !== 'seen' || b.status !== 'seen') return a.status !== b.status && a.status !== 'notSeen' && b.status !== 'notSeen'
@@ -80,7 +95,7 @@ export function FolioCard({ comparison, theirName }: { comparison: Comparison; t
   return (
     <Card
       title="Omnium Folio"
-      subtitle="Logs do not record the picks, so each rune is read from what it did in the compared pulls: its damage, healing or buff."
+      subtitle={`Logs do not record the picks, so each rune is read from what it did in this pull: its damage, healing or buff.${theirs ? '' : ' Pick a raid member or a top player to see theirs next to yours.'}`}
       padded={false}
     >
       <table className="w-full text-sm">
@@ -91,10 +106,12 @@ export function FolioCard({ comparison, theirName }: { comparison: Comparison; t
               <SideDot side="mine" className="mr-1" />
               You
             </th>
-            <th className="px-3 py-2 text-left">
-              <SideDot side="theirs" className="mr-1" />
-              {theirName}
-            </th>
+            {theirs && (
+              <th className="px-3 py-2 text-left">
+                <SideDot side="theirs" className="mr-1" />
+                {props.theirName}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -113,9 +130,11 @@ export function FolioCard({ comparison, theirName }: { comparison: Comparison; t
               <td className="px-3 py-1.5">
                 <Cell row={mine.rows[i]} pulls={mine.pulls} />
               </td>
-              <td className="px-3 py-1.5">
-                <Cell row={theirs.rows[i]} pulls={theirs.pulls} />
-              </td>
+              {theirs && (
+                <td className="px-3 py-1.5">
+                  <Cell row={theirs.rows[i]} pulls={theirs.pulls} />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

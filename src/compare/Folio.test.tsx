@@ -2,7 +2,6 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { CastLog } from '../contracts/api'
 import { FolioCard, shareText } from './Folio'
-import type { Comparison } from './logic/analysis'
 
 const log = (playerId: number, abilities: Record<number, string>, damage: [number, number][], auras: number[]): CastLog => ({
   code: 'Code000000000001',
@@ -26,13 +25,11 @@ const log = (playerId: number, abilities: Record<number, string>, damage: [numbe
   personalDefensiveIds: [],
 })
 
-const comparisonOf = (mine: CastLog, theirs: CastLog) => ({ usable: [{ pull: 1, mine, theirs }] }) as unknown as Comparison
-
 describe('Omnium Folio card', () => {
   it('shows both players per row and marks rows that differ', () => {
     const mine = log(1, { 1: 'Missiles', 1286716: 'Rune of Void-Touched Orbs', 1287772: 'Rune of Critical Power' }, [[1, 9_994], [1286716, 6]], [1287772])
     const theirs = log(2, { 1: 'Missiles', 1286970: 'Rune of Unleashed Fire', 1287772: 'Rune of Critical Power' }, [[1, 990], [1286970, 10]], [1287772])
-    const html = renderToString(<FolioCard comparison={comparisonOf(mine, theirs)} theirName="Rank 1" />)
+    const html = renderToString(<FolioCard mine={[mine]} theirs={[theirs]} theirName="Rank 1" />)
     expect(html).toContain('Omnium Folio')
     expect(html).toContain('Void-Touched Orbs')
     expect(html).toContain('Unleashed Fire')
@@ -43,9 +40,18 @@ describe('Omnium Folio card', () => {
     expect(html.match(/differs/g)).toHaveLength(1)
   })
 
+  it('shows only my column when there is nobody to compare with', () => {
+    const mine = log(1, { 1286716: 'Rune of Void-Touched Orbs' }, [[1286716, 6]], [])
+    const html = renderToString(<FolioCard mine={[mine]} theirs={null} theirName={null} />)
+    expect(html).toContain('Void-Touched Orbs')
+    expect(html).toContain('Pick a raid member or a top player')
+    expect(html.match(/<th[ >]/g)).toHaveLength(2)
+    expect(html).not.toContain('differs')
+  })
+
   it('is left out when neither player shows a rune', () => {
     const plain = log(1, { 1: 'Missiles' }, [[1, 5]], [])
-    expect(renderToString(<FolioCard comparison={comparisonOf(plain, plain)} theirName="Rank 1" />)).toBe('')
+    expect(renderToString(<FolioCard mine={[plain]} theirs={[plain]} theirName="Rank 1" />)).toBe('')
   })
 
   it('keeps two decimals under 1 %', () => {

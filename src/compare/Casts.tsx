@@ -6,7 +6,6 @@ import type { Report } from '../contracts/report'
 import { Button, Card, EmptyState, Kpi, KpiGrid, LoadingLine, Note, Pill, Segmented, Spinner, Tooltip, cx } from '../ui'
 import { compareUrl, useCompare, useCompareMany, useCompareVersion, type Loaded } from './api'
 import { DrillView } from './Drill'
-import { FolioCard } from './Folio'
 import { analyzeComparison, type Comparison, type LogState, type Phase } from './logic/analysis'
 import type { Finding } from './logic/drill'
 import { compactAmount, minSec, ordinal, percent } from './logic/format'
@@ -354,8 +353,6 @@ function CastsBody({ setup, report }: { setup: CompareSetup; report: Report }) {
       {!otherSpec && comparison.uptimes && (comparison.uptimes.rows.length > 0 || comparison.uptimes.onlyMine.length > 0 || comparison.uptimes.onlyTheirs.length > 0) && (
         <UptimeCard comparison={comparison} all={allUptimes} setAll={setAllUptimes} theirName={theirName} />
       )}
-
-      <FolioCard comparison={comparison} theirName={theirName} />
     </div>
   )
 }
