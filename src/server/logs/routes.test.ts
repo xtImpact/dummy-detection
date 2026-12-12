@@ -66,7 +66,8 @@ function request(method: string, segments: string[], query = '', body?: unknown)
   return { method, path: `/api/logs/${segments.join('/')}`, segments, query: new URLSearchParams(query), body }
 }
 
-let routes = createLogRoutes(deps, newLogRouteState())
+let state = newLogRouteState()
+let routes = createLogRoutes(deps, state)
 const call = (method: string, segments: string[], query = '', body?: unknown) =>
   routes.handle(request(method, segments, query, body), context())
 const failure = async (promise: Promise<unknown>) => {
@@ -99,9 +100,13 @@ beforeEach(async () => {
   fingerprint = 'fp1'
   analyses = 0
   gate = null
-  routes = createLogRoutes(deps, newLogRouteState())
+  state = newLogRouteState()
+  routes = createLogRoutes(deps, state)
 })
 afterEach(async () => {
+  // answers come before the log is stored; let that finish before the folder goes
+  await Promise.all([...state.jobs.values()].map((job) => job.done.catch(() => undefined)))
+  await Promise.all([...state.writes])
   await rm(dir, { recursive: true, force: true })
 })
 
