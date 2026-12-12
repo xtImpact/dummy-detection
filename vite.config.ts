@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { readBody } from './src/server/http'
+import { readBody } from './src/server/http.ts'
 
 /**
  * The local API: every path under /api goes to `handle` in src/server/handle.ts, loaded through
