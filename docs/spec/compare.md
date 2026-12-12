@@ -466,6 +466,14 @@ For a cast ability (or hit ability):
 8. Ability rows, hit rows, uptimes (not for other-spec mates), totals per second.
 9. Rules (8) when the rule file of my class is loaded and the opponent is not an other-spec mate; drill-downs for every cast row and every hit row.
 
+### 7.12 Omnium Folio (rulings compare 9)
+
+Logs do not record Folio picks (combatant info has no Folio; its power sets are empty), so a rune counts as picked when something of it shows in a cast log: damage, healing or an aura. Runes are matched by ability name, so new spell ids still match.
+
+Rows (12.1.7), names in logs "Rune of <name>": Core — Void-Touched Orbs (also the buff "Void-Touched Orbs"), Unleashed Fire · Defensive — Self-Mending, Void-Tainted Shell, Lynxlike Reflexes · Lingering · Stat — Critical Power, Burning Haste, Masterful Cunning, Versatile Warrior ("Rune of the Versatile Warrior") · Amplifier — Overload, Residual Energy, Echoes · Critical Mass. Rune of Empowerment leaves nothing in logs and is not listed. Other "Rune of" names (death knight runes) are not Folio runes.
+
+Per player over their usable logs (each log once): per rune the pulls it showed in; damage share = its damage over all damage in those logs, healing share likewise (healing exists only for healers), each only when > 0; when neither, own-aura applications per minute alive (sum of `aliveUntil`). Its spell for the tooltip: an id of it with damage or healing, else one with an aura, "Rune of" names first; the Wowhead id of the rune when it never showed. Row status: seen (any rune, most pulls first); for the amplifier "Overload or Residual Energy" when Echoes never showed but some rune did (neither has events of its own); else not seen. Seen in logs of 2026-12: rune damage in raids is tiny (Void-Touched Orbs 0.06 % of an arcane mage's damage); the stat procs come 2–3.5 times a minute.
+
 ---
 
 ## 8. SimulationCraft judging
@@ -666,6 +674,7 @@ Sections, in order:
 4. Survival and cooldowns (other-spec mate): section 10.
 5. Casts and damage/healing (same spec): ability, casts/min (casts only, one decimal), share (one decimal %), per second, per cast (casts only, "–" when share is 0 or none), overheal (healers), finding labels. Proc and pet rows are labelled and cannot be opened. Minor rows (higher share < 0.005, higher per-minute < 0.5, not open) are hidden behind a toggle that says how many. One row open at a time.
 6. Uptimes (same spec): first 15 rows, toggle for all; aura, where (enemies/allies), uptime %, stacks while up (one decimal; for ally buffs the number of allies); lines listing auras only one of them had all the time. Hidden if nothing to show.
+7. Omnium Folio (any spec, 7.12): one line per row with my picks and theirs (icon, name with Wowhead tooltip, "N of M pulls" when not in every pull, then "x% of damage" / "of healing" with two decimals under 1 %, or "n procs a minute"); "Overload or Residual Energy" and "not seen" explain themselves on hover (defensive runes only show when they trigger; Self-Mending heals are only kept for healers). A "differs" pill marks a row where both are seen with different first picks, or where one is seen and the other is "Overload or Residual Energy". Footnote: Empowerment leaves nothing in logs; damage dealers got fewer rune procs than tanks and healers until the hotfix of 8 December 2026. Hidden when neither player shows a rune.
 
 Empty states: nothing usable (all failed → the first error; else the player or one of them played another spec); never alive at the same time / nobody alive in the chosen heart window(s); the top player's log failed (error with their name).
 

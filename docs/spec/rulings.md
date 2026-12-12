@@ -83,3 +83,4 @@ Decisions on the **Open:** items the spec writers raised. Where a ruling and a s
 6. **Abilities without a name in the log.** Fix: merge casts and damage by ability id.
 7. **Ordinals.** Fix: 21st, 22nd and 23rd.
 8. **Stats for a chosen top player.** Fix: a chosen top player outside the 15 suggestions gets a stats table too.
+9. **Omnium Folio (user request, 2026-12-12).** Casts & buffs shows both players' Omnium Folio runes. Logs do not record the picks, so they are read from the runes' own damage, healing and buffs in the cast logs already loaded (no new requests); what cannot be seen that way (Overload vs Residual Energy, Empowerment, Self-Mending for non-healers, untriggered defensives) is said so rather than guessed.
