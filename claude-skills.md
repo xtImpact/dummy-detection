@@ -1,0 +1,61 @@
+# Claude skills of this project
+
+Skills are instructions that Claude Code loads by itself when a task matches their description.
+The skills of this project live in [.claude/skills/](.claude/skills/) and come with the repository,
+so every Claude Code session opened in this folder has them. You can also call one by name, such as
+`/add-mechanic`.
+
+| Skill | Use it for | Files |
+|---|---|---|
+| [add-mechanic](.claude/skills/add-mechanic/SKILL.md) | Tracking something new in a fight (avoidable hits, kicks, add damage, any fail check), adding a panel or a pull-table column, or adding a boss | `SKILL.md` |
+| [find-log-ids](.claude/skills/find-log-ids/SKILL.md) | Finding spell, debuff and NPC numbers and phase numbers in a log for `definition.ts` and the specs; checking why a mechanic finds nothing | `SKILL.md`, `scripts/find-log-ids.mjs` |
+
+## add-mechanic
+
+Takes a mechanic from idea to panel in the order the architecture expects:
+
+1. Pin down what counts, in which phase, who is to blame, and the edges.
+2. Find the numbers (with find-log-ids) and add them, the mechanic id, its place in the order list
+   and the panel slug to `definition.ts`.
+3. Write its section in `docs/spec/`.
+4. Write the engine file with a `kit` builder (`avoidableHitsMechanic`, `interruptsMechanic`,
+   `findAdds`, `phaseDamageMechanic`) or a `MechanicModule` of its own, register it, and test it
+   with `makeBundle`.
+5. Add a fixture in `fixtures/mechanics/`.
+6. Write the selector and the panel, and register the `PanelDef`.
+7. Run the type check, tests and build, then look at the `fixture` log and a real one in the dev server.
+
+It also covers adding a boss: definition, `BossModule`, `BossScreens`, both registries and a spec file.
+
+## find-log-ids
+
+A script that lists the abilities and NPCs of a report with their numbers, the kinds of event they
+leave (damage, cast, debuff), in how many pulls and which Warcraft Logs phases they appear, and who
+cast them.
+
+```powershell
+node .claude/skills/find-log-ids/scripts/find-log-ids.mjs HTdZgcaDzBPXJjGM "stone venom" malice
+```
+
+- By default it reads only what the app stored in `data/logs/<code>/wcl/`, with no network. That
+  has every name and number of the report, but events only for abilities the analysis already asks for.
+- `--live` asks Warcraft Logs for the events of the matching abilities, with the keys in `.env`.
+  Use it for a new mechanic, or for a log that was never opened.
+- `--all` adds player spells and the report's other NPCs. `--data <dir>` (or `DATA_DIR`) points it at
+  another data folder, as on a hosted server.
+
+## Adding or changing a skill
+
+A skill is a folder in `.claude/skills/` with a `SKILL.md`: front matter with `name` and a
+`description` that says when to use it, then the instructions. Scripts and longer references go next
+to it. Keep the description specific: it is all Claude sees when it decides whether to load the skill.
+The rest of `.claude/` (local settings, `launch.json`) stays out of git; only `.claude/skills/` is tracked.
+
+Ideas for later skills:
+
+- **release**: check that `main` is clean and green, pick `patch` or `minor` from the commits since
+  the last tag, run `npm version`, push with tags, and follow the Release run.
+- **patch-update**: run `update-rules` after a game patch, check new specs in `tools/simc/classes.ts`,
+  review the changes in `src/compare/rules/data`, and check Compare verdicts on a stored log.
+- **write-spec**: write or extend a `docs/spec` section by the rules in `docs/spec/README.md`, with
+  numbers checked against a log.

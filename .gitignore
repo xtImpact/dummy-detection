@@ -16,5 +16,6 @@ dist-server/
 .DS_Store
 Thumbs.db
 
-# Local editor/agent settings
-.claude/
+# Local editor/agent settings; the project skills are shared (claude-skills.md)
+/.claude/*
+!/.claude/skills/
