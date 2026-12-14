@@ -9,6 +9,7 @@ so every Claude Code session opened in this folder has them. You can also call o
 |---|---|---|
 | [add-mechanic](.claude/skills/add-mechanic/SKILL.md) | Tracking something new in a fight (avoidable hits, kicks, add damage, any fail check), adding a panel or a pull-table column, or adding a boss | `SKILL.md` |
 | [find-log-ids](.claude/skills/find-log-ids/SKILL.md) | Finding spell, debuff and NPC numbers and phase numbers in a log for `definition.ts` and the specs; checking why a mechanic finds nothing | `SKILL.md`, `scripts/find-log-ids.mjs` |
+| [release](.claude/skills/release/SKILL.md) | Making a release: version, tag, the Release run, the published image | `SKILL.md`, `scripts/preflight.mjs` |
 
 ## add-mechanic
 
@@ -44,6 +45,20 @@ node .claude/skills/find-log-ids/scripts/find-log-ids.mjs HTdZgcaDzBPXJjGM "ston
 - `--all` adds player spells and the report's other NPCs. `--data <dir>` (or `DATA_DIR`) points it at
   another data folder, as on a hosted server.
 
+## release
+
+Makes a release the way `docs/hosting.md` describes, with checks around it:
+
+1. `node .claude/skills/release/scripts/preflight.mjs` checks the branch, a clean tree, that `main` is
+   not behind GitHub, that `package.json` and the last tag agree, and that Checks passed for this
+   commit. It lists the commits that become the release notes, and changes nothing.
+2. Runs the type check, tests and both builds locally.
+3. Picks `patch` or `minor` from the commits and asks you before tagging, since a release
+   updates every hosted server within 15 minutes.
+4. `npm version <bump> -m "Release %s"` and `git push --follow-tags`.
+5. Follows the Release run with `gh`, then reports the Release page and the image tag. If the
+   run fails, it fixes forward with the next version instead of moving the tag.
+
 ## Adding or changing a skill
 
 A skill is a folder in `.claude/skills/` with a `SKILL.md`: front matter with `name` and a
@@ -53,8 +68,6 @@ The rest of `.claude/` (local settings, `launch.json`) stays out of git; only `.
 
 Ideas for later skills:
 
-- **release**: check that `main` is clean and green, pick `patch` or `minor` from the commits since
-  the last tag, run `npm version`, push with tags, and follow the Release run.
 - **patch-update**: run `update-rules` after a game patch, check new specs in `tools/simc/classes.ts`,
   review the changes in `src/compare/rules/data`, and check Compare verdicts on a stored log.
 - **write-spec**: write or extend a `docs/spec` section by the rules in `docs/spec/README.md`, with

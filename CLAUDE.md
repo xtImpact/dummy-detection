@@ -82,4 +82,4 @@ Only the boss folder knows a boss. A new boss is one folder plus one line each i
 `npm version patch -m "Release %s"` (or `minor`), then `git push --follow-tags`. The tag starts
 `.github/workflows/release.yml`: checks, the app image on ghcr.io, a GitHub Release. Hosted servers
 switch to it by themselves (`docs/hosting.md`, "Making a release"). A push to `main` without a tag
-only runs the checks. Make a release only when the user asks for one.
+only runs the checks. Make a release only when the user asks for one, with the `release` skill.
