@@ -19,6 +19,7 @@ import {
 } from '../../../panels'
 import { Card, DataTable, EmptyState, Kpi, KpiGrid, Pill, formatDamage, type Column } from '../../../ui'
 import { SPELL } from '../definition'
+import { VIPER_LIMIT } from './vipers'
 import {
   blightInScope,
   blightRows,
@@ -60,7 +61,7 @@ export function P2Summary() {
         value={strip.avoidableHits}
         sub="Acidic Burst and Expulsion, Petrifying Sting, Virulent Spit"
       />
-      <Kpi label="Warden pulls" icon={Swords} value={strip.wardenPulls} sub={`${deathLimitText(scope)} at P2 start`} />
+      <Kpi label="Warden pulls" icon={Swords} value={strip.wardenPulls} sub={`${deathLimitText(scope, VIPER_LIMIT)} at P2 start`} />
     </KpiGrid>
   )
 }
@@ -179,7 +180,7 @@ export function WardensPanel() {
     return (
       <Card>
         <EmptyState icon={Swords} title="No Warden pull in scope">
-          No chosen pull reached Phase 2 within the death limit (counted at the start of Phase 2).
+          No chosen pull reached Phase 2 within the death and Viper limits (counted at the start of Phase 2).
         </EmptyState>
       </Card>
     )
@@ -231,7 +232,7 @@ export function P2AvoidablesPanel() {
       groups={selectP2Groups(reports)}
       title="Whole raid · Phase 2"
       emptyTitle="No avoidable Phase 2 hit in scope"
-      emptyText="Nobody was hit by Acidic Burst, Acidic Expulsion, Petrifying Sting or Virulent Spit in the chosen pulls within the death limit."
+      emptyText="Nobody was hit by Acidic Burst, Acidic Expulsion, Petrifying Sting or Virulent Spit in the chosen pulls within the death and Viper limits."
     />
   )
 }

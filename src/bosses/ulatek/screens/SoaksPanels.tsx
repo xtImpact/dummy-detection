@@ -37,7 +37,7 @@ export function P1SoaksPanel() {
       view={view}
       title="Phase 1 group soaks"
       subtitle="Soul Constrictor from Spectral Coils alternates between two groups; the tank on the boss sits it out."
-      empty="No phase 1 group soak in scope. Raise the death limit or choose more pulls."
+      empty="No phase 1 group soak in scope. Raise the death or Viper limit or choose more pulls."
     />
   )
 }

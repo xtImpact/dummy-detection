@@ -110,6 +110,17 @@ export interface PullColumn {
   linkTo?: { category: 'mechanics'; phase: string; panel: string }
 }
 
+/** Words of a boss's own scope limit (Ula'tek: hatched Vipers). */
+export interface ScopeLimitText {
+  /** the sidebar stepper's label */
+  label: string
+  /** the stepper's tooltip */
+  hint: string
+  /** what is counted, one and several: 'hatched Viper', 'hatched Vipers' */
+  one: string
+  many: string
+}
+
 export interface BossScreens {
   /** BossModule.id */
   bossId: string
@@ -130,7 +141,8 @@ export interface BossScreens {
     tankHitLabel: string | null
   }
   /** the sidebar stepper of BossModule.scopeLimit (Scope.maxLimit); absent without one */
-  scopeLimit?: { label: string; hint: string }
+  scopeLimit?: ScopeLimitText
+
   /** one entry per phase that has panels, in phase order */
   mechanics: {
     /** PhaseDef.key */

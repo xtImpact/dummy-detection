@@ -90,7 +90,7 @@ export function Defensives() {
           icon={AlertTriangle}
           value={total.events}
           tone={total.events > 0 ? 'warn' : 'good'}
-          sub={`${total.drops} drops · ${total.deaths} deaths · ${deathLimitText(scope.maxDeaths)}`}
+          sub={`${total.drops} drops · ${total.deaths} deaths · ${deathLimitText(scope, screens?.scopeLimit)}`}
         />
         <Kpi
           label="Used something"
@@ -146,7 +146,7 @@ export function Defensives() {
           renderDetail={(row) => <Lines records={filterDefRecords(row.records, filter)} night={allNights} />}
           empty={
             <EmptyState compact icon={ShieldHalf} title="No low moment in scope">
-              No unavoidable drop below 35 % and no death for this selection ({deathLimitText(scope.maxDeaths)}).
+              No unavoidable drop below 35 % and no death for this selection ({deathLimitText(scope, screens?.scopeLimit)}).
             </EmptyState>
           }
         />

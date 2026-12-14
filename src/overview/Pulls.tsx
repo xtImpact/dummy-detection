@@ -88,7 +88,7 @@ export function Pulls() {
     <Card
       title="Pulls"
       icon={ListOrdered}
-      subtitle={`Every pull with boss health, length and fails, counted ${deathLimitText(scope.maxDeaths)}${
+      subtitle={`Every pull with boss health, length and fails, counted ${deathLimitText(scope, screens?.scopeLimit)}${
         scope.stopAtCalledWipe ? ' and until a called wipe' : ''
       }.`}
       actions={<Pill tone="accent">{table.rows.length === 1 ? '1 pull' : `${table.rows.length} pulls`}</Pill>}

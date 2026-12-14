@@ -4,7 +4,8 @@
  */
 import type { Moment, Player, Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
-import { recordsInScope } from '../../../app/scope'
+import { limitsText, recordsInScope } from '../../../app/scope'
+import { VIPER_LIMIT } from './vipers'
 
 /** A record with the report it came from. */
 export interface Item<R> {
@@ -87,10 +88,9 @@ export function roundBuckets(ts: readonly number[]): RoundBucket[] {
   })
 }
 
-/** The death limit as words for muted lines. */
+/** The death and Viper limits as words for muted lines. */
 export function deathLimitText(scope: Scope): string {
-  if (scope.maxDeaths === null) return 'no death limit'
-  return `up to ${scope.maxDeaths} ${scope.maxDeaths === 1 ? 'death' : 'deaths'}`
+  return limitsText(scope, VIPER_LIMIT)
 }
 
 /** A stable key for a record of one report (drill-down rows, list keys). */

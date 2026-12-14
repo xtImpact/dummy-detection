@@ -314,7 +314,7 @@ export function HeartPanel() {
     return (
       <Card>
         <EmptyState icon={HeartIcon} title="No heart window in scope">
-          None of the chosen pulls reached a heart window within the death limit (counted at the window start). Raise the
+          None of the chosen pulls reached a heart window within the death and Viper limits (counted at the window start). Raise a
           limit or choose more pulls.
         </EmptyState>
       </Card>

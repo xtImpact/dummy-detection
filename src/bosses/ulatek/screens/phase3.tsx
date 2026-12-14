@@ -4,6 +4,7 @@ import { useReports, useScope } from '../../../app/context'
 import { AvoidablePanel, DamageRanking, KickPanel, countRecords, deathLimitText } from '../../../panels'
 import { Card, EmptyState, Kpi, KpiGrid, formatDamage } from '../../../ui'
 import { burnInScope, echoesInScope, p3AvoidableInScope, p3Strip, wentOffBeyondLimit } from './restSelect'
+import { VIPER_LIMIT } from './vipers'
 
 export function P3Summary() {
   const { reports } = useReports()
@@ -11,7 +12,7 @@ export function P3Summary() {
   const strip = p3Strip(reports, scope)
   return (
     <KpiGrid>
-      <Kpi label="P3 pulls" icon={Swords} value={strip.burnPulls} sub={`${deathLimitText(scope)} at P3 start`} />
+      <Kpi label="P3 pulls" icon={Swords} value={strip.burnPulls} sub={`${deathLimitText(scope, VIPER_LIMIT)} at P3 start`} />
       <Kpi
         label="Vicious Echoes"
         icon={Zap}
@@ -69,7 +70,7 @@ export function P3AvoidablesPanel() {
       nights={p3AvoidableInScope(reports, scope)}
       title="Whole raid · Phase 3"
       emptyTitle="No avoidable Phase 3 hit in scope"
-      emptyText="Nobody was hit by Serpent's Bite or Volatile Purge in the chosen pulls within the death limit, or no pull reached Phase 3."
+      emptyText="Nobody was hit by Serpent's Bite or Volatile Purge in the chosen pulls within the death and Viper limits, or no pull reached Phase 3."
     />
   )
 }

@@ -3,8 +3,10 @@
  * deaths badge, the moment line of a drill-down, a few shared texts. Built on `src/ui`.
  */
 import type { ReactNode } from 'react'
-import type { BossScreens } from '../contracts/boss'
+import type { BossScreens, ScopeLimitText } from '../contracts/boss'
 import type { Moment, Player, Report } from '../contracts/report'
+import type { Scope } from '../contracts/scope'
+import { limitsText } from './scope'
 import { ExternalLink, Pill, PlayerName } from '../ui'
 
 /** Roster entry of a player id. */
@@ -35,10 +37,12 @@ export function nightDate(report: Report): string {
   return new Date(report.log.startedAt || Date.parse(report.log.analyzedAt)).toISOString().slice(0, 10)
 }
 
-/** "up to 3 deaths" / "no death limit", for tiles and empty states (spec screens.md 1.6). */
-export function deathLimitText(maxDeaths: number | null): string {
-  if (maxDeaths === null) return 'no death limit'
-  return `up to ${maxDeaths} ${maxDeaths === 1 ? 'death' : 'deaths'}`
+/**
+ * "up to 3 deaths" / "no death limit", with the boss's own limit when it has one ("up to 3
+ * deaths and 2 hatched Vipers"), for tiles and empty states (spec screens.md 1.6).
+ */
+export function deathLimitText(scope: Scope, limit?: ScopeLimitText | null): string {
+  return limitsText(scope, limit)
 }
 
 /** The label of a phase key ('Phase 2'); the key itself when the boss does not know it. */

@@ -95,7 +95,7 @@ export function EggDamagePanel() {
     return (
       <Card>
         <EmptyState icon={Egg} title="No egg damage in scope">
-          No egg took damage in the chosen pulls within the death limit.
+          No egg took damage in the chosen pulls within the death and Viper limits.
         </EmptyState>
       </Card>
     )

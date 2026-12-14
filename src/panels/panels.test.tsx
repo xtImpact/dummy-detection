@@ -142,6 +142,13 @@ describe('records helpers', () => {
     expect(nights[0].records).toEqual([records[0]])
     expect(deathLimitText(DEFAULT_SCOPE)).toBe('up to 3 deaths')
     expect(deathLimitText({ ...DEFAULT_SCOPE, maxDeaths: null })).toBe('no death limit')
+    // with the boss's own limit
+    const vipers = { label: 'Max hatched Vipers', hint: '', one: 'hatched Viper', many: 'hatched Vipers' }
+    expect(deathLimitText(DEFAULT_SCOPE, vipers)).toBe('up to 3 deaths and 2 hatched Vipers')
+    expect(deathLimitText({ ...DEFAULT_SCOPE, maxDeaths: 1, maxLimit: 1 }, vipers)).toBe('up to 1 death and 1 hatched Viper')
+    expect(deathLimitText({ ...DEFAULT_SCOPE, maxDeaths: null }, vipers)).toBe('no death limit, up to 2 hatched Vipers')
+    expect(deathLimitText({ ...DEFAULT_SCOPE, maxLimit: null }, vipers)).toBe('up to 3 deaths, any hatched Vipers')
+    expect(deathLimitText({ ...DEFAULT_SCOPE, maxDeaths: null, maxLimit: null }, vipers)).toBe('no death limit, any hatched Vipers')
   })
 })
 

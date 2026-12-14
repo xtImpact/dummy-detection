@@ -69,9 +69,9 @@ export function Healers() {
         <PhaseTag />
       </div>
       {view === 'emergencies' || !tankHits ? (
-        <EmergencyPart view={emergencies} limits={limits} maxDeaths={scope.maxDeaths} />
+        <EmergencyPart view={emergencies} limits={limits} limitText={deathLimitText(scope, screens?.scopeLimit)} />
       ) : (
-        <TankHitPart view={tankHits} label={tankHitLabel ?? ''} maxDeaths={scope.maxDeaths} />
+        <TankHitPart view={tankHits} label={tankHitLabel ?? ''} limitText={deathLimitText(scope, screens?.scopeLimit)} />
       )}
     </div>
   )
@@ -180,7 +180,7 @@ function CappedLines<L>({ lines, render, empty }: { lines: L[]; render: (line: L
 
 // ---------------------------------------------------------------- emergencies
 
-function EmergencyPart({ view, limits, maxDeaths }: { view: ReturnType<typeof selectEmergencies>; limits: HealerLimits; maxDeaths: number | null }) {
+function EmergencyPart({ view, limits, limitText }: { view: ReturnType<typeof selectEmergencies>; limits: HealerLimits; limitText: string }) {
   const { allNights } = useReports()
   const [filter, setFilter] = useState<EmergencyFilter>('missedReady')
   const columns: Column<EmergencyHealer>[] = [
@@ -277,7 +277,7 @@ function EmergencyPart({ view, limits, maxDeaths }: { view: ReturnType<typeof se
       <Card
         title="Low-health moments"
         icon={HeartPulse}
-        subtitle={`A non-tank alone below 35 % (at most 3 players within 2 s, avoidable hits too). For each living healer: time to the start of a heal, whether an instant of their spec was ready, and whether they healed at all. ${capitalise(deathLimitText(maxDeaths))}.`}
+        subtitle={`A non-tank alone below 35 % (at most 3 players within 2 s, avoidable hits too). For each living healer: time to the start of a heal, whether an instant of their spec was ready, and whether they healed at all. ${capitalise(limitText)}.`}
         actions={
           <Segmented
             size="sm"
@@ -381,7 +381,7 @@ function capitalise(text: string): string {
 
 // ---------------------------------------------------------------- tank hits
 
-function TankHitPart({ view, label, maxDeaths }: { view: ReturnType<typeof selectTankHits>; label: string; maxDeaths: number | null }) {
+function TankHitPart({ view, label, limitText }: { view: ReturnType<typeof selectTankHits>; label: string; limitText: string }) {
   const { allNights } = useReports()
   const [filter, setFilter] = useState<TankHitFilter>('notHealed')
   const notHealed = view.healers.reduce((sum, row) => sum + row.notHealed, 0)
@@ -436,7 +436,7 @@ function TankHitPart({ view, label, maxDeaths }: { view: ReturnType<typeof selec
   return (
     <>
       <KpiGrid>
-        <Kpi label="Tank-hit windows" icon={Shield} value={view.windows.length} sub={`${label} · ${deathLimitText(maxDeaths)}`} />
+        <Kpi label="Tank-hit windows" icon={Shield} value={view.windows.length} sub={`${label} · ${limitText}`} />
         <Kpi
           label="Actively healed"
           icon={HeartPulse}

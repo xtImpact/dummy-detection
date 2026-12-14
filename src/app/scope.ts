@@ -3,6 +3,7 @@
  * Pure functions, no React.
  */
 import type { Moment, PullSummary, Report } from '../contracts/report'
+import type { ScopeLimitText } from '../contracts/boss'
 import type { InScope, PhaseAt, PullInScope, Scope } from '../contracts/scope'
 
 export const inScope: InScope = (moment, pull, scope) => {
@@ -18,6 +19,19 @@ function limitBefore(times: readonly number[], t: number): number {
   let n = 0
   while (n < times.length && times[n] < t) n += 1
   return n
+}
+
+/**
+ * The limits as words for muted lines: "up to 3 deaths", "no death limit"; with the boss's own
+ * limit "up to 3 deaths and 2 hatched Vipers", "no death limit, up to 2 hatched Vipers",
+ * "up to 3 deaths, any hatched Vipers".
+ */
+export function limitsText(scope: Scope, limit?: ScopeLimitText | null): string {
+  const deaths = scope.maxDeaths === null ? 'no death limit' : `up to ${scope.maxDeaths} ${scope.maxDeaths === 1 ? 'death' : 'deaths'}`
+  if (!limit) return deaths
+  if (scope.maxLimit === null) return `${deaths}, any ${limit.many}`
+  const own = `${scope.maxLimit} ${scope.maxLimit === 1 ? limit.one : limit.many}`
+  return scope.maxDeaths === null ? `${deaths}, up to ${own}` : `${deaths} and ${own}`
 }
 
 export const pullInScope: PullInScope = (pull, scope) => scope.pulls === null || scope.pulls.includes(pull.n)

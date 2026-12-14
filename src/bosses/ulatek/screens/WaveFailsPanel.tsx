@@ -98,7 +98,7 @@ export function WaveFailsPanel() {
               <EmptyState icon={Waves} compact title={`No wave hits in ${roundLabel.toLowerCase()}`} />
             ) : (
               <EmptyState icon={Waves} compact title="Nobody stood in a wave">
-                No direct Caustic Waves hit within the death limit.
+                No direct Caustic Waves hit within the death and Viper limits.
               </EmptyState>
             )
           }

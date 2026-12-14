@@ -17,7 +17,7 @@ Every Overview and Mechanics panel works on the **records in scope**. A record i
 | Night | The record belongs to the open log, or to any stored log in "All raid nights". | – |
 | Pull selection | No pull chosen = every pull. Otherwise the record's pull number is in the chosen set. In "All raid nights" there is no pull selection. | all pulls |
 | Max deaths | The record's `deathsBefore` is **less than or equal to** the limit. "Any" = no limit. | 3 (old app: 4) |
-| Boss limit | **New.** For a boss with its own limit (Ula'tek: **max hatched Vipers**, spec ulatek-p1.md 3.10), the record is left out when more of the pull's limit events than the limit lie **strictly before** its `t`. "Any" = no limit. Query `limit=<n>` or `limit=any`; absent = the default. A sidebar stepper under Max deaths, shown only for such a boss. | 2 |
+| Boss limit | **New.** For a boss with its own limit (Ula'tek: **max hatched Vipers**, spec ulatek-p1.md 3.10), the record is left out when more of the pull's limit events than the limit lie **strictly before** its `t`. "Any" = no limit. Query `limit=<n>` or `limit=any`; absent = the default. A sidebar stepper under Max deaths, shown only for such a boss. Wherever a panel names the death limit (tile sub-lines, subtitles, empty states), it names this limit with it: "up to 3 deaths and 2 hatched Vipers", "no death limit, up to 2 hatched Vipers", "up to 3 deaths, any hatched Vipers". | 2 |
 | Called wipe | **New.** When the switch is on and the pull has a called-wipe time, the record is left out if its `t` is **greater than** that time (a record exactly at the called-wipe time stays). Pulls without a called wipe are unaffected. | on |
 | Phase (Overview only) | See each panel. | all phases |
 

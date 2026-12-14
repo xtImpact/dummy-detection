@@ -43,7 +43,7 @@ export const restPullColumns: PullColumn[] = [
   {
     id: 'heartDamage',
     label: 'Heart dmg',
-    hint: "Damage on the Venomous Heart in this pull's heart windows, as Warcraft Logs shows it (the heart takes double damage). Windows count when their start is within the death limit and before a called wipe.",
+    hint: "Damage on the Venomous Heart in this pull's heart windows, as Warcraft Logs shows it (the heart takes double damage). Windows count when their start is within the death and Viper limits and before a called wipe.",
     format: 'damage',
     value: heartDamageOfPull,
   },

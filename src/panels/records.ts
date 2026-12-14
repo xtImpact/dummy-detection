@@ -2,7 +2,8 @@
  * Shared helpers of the generic panels: records per night, players across nights, groups.
  * Pure, no React.
  */
-import { recordsInScope } from '../app/scope'
+import { limitsText, recordsInScope } from '../app/scope'
+import type { ScopeLimitText } from '../contracts/boss'
 import { playerOf } from '../app/pieces'
 import type { Moment, Report } from '../contracts/report'
 import type { Scope } from '../contracts/scope'
@@ -98,9 +99,8 @@ export function splitByGroups<Row extends { key: string }>(
 // ---------------------------------------------------------------- scope texts
 
 /** "up to 3 deaths" / "no death limit". */
-export function deathLimitText(scope: Scope): string {
-  if (scope.maxDeaths === null) return 'no death limit'
-  return `up to ${scope.maxDeaths} ${scope.maxDeaths === 1 ? 'death' : 'deaths'}`
+export function deathLimitText(scope: Scope, limit?: ScopeLimitText | null): string {
+  return limitsText(scope, limit)
 }
 
 /** "1 pull" / "3 pulls". */
