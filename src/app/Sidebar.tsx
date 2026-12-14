@@ -14,7 +14,8 @@ import { ALL_NIGHTS, openLogRoute, type LogRoute } from './route'
 import { bestWipe, pullSelectionText, toggleChip } from './selection'
 import { useShell } from './shellContext'
 import { displayName, isoDate, pullCountText, sinceLastPullMs, timeSinceText } from './texts'
-import { MAX_DEATHS_LIMIT } from '../contracts/scope'
+import { MAX_DEATHS_LIMIT, MAX_LIMIT_LIMIT } from '../contracts/scope'
+import { screensOf } from '../bosses/screens'
 
 export interface SidebarProps {
   route: LogRoute
@@ -79,6 +80,7 @@ function Rail({ route, onExpand }: { route: LogRoute; onExpand: () => void }) {
 function SidebarBody({ route, reports, setScope, onChipTouched }: SidebarProps) {
   const shell = useShell()
   const compare = route.view.category === 'compare'
+  const limit = screensOf(route.boss)?.scopeLimit
   return (
     <div className="flex min-h-full flex-col gap-5 p-4">
       <button type="button" onClick={() => shell.goHome()} className="flex items-center gap-2.5 text-left">
@@ -102,6 +104,18 @@ function SidebarBody({ route, reports, setScope, onChipTouched }: SidebarProps) 
             allowAny
             onChange={(maxDeaths) => setScope({ maxDeaths })}
           />
+          {limit && (
+            <div title={limit.hint}>
+              <Stepper
+                label={limit.label}
+                value={route.scope.maxLimit}
+                min={0}
+                max={MAX_LIMIT_LIMIT}
+                allowAny
+                onChange={(maxLimit) => setScope({ maxLimit })}
+              />
+            </div>
+          )}
           <Switch
             label="Stop at called wipe"
             hint="Leave out what happened after the raid leader called the wipe"

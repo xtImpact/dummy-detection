@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureReport } from '../../../../fixtures/index'
 import type { Scope } from '../../../contracts/scope'
-import { assignedGroupsNote, selectEggCheck, selectKickOrder, selectSideCheck } from './assignmentsCheck'
+import { assignedGroupsNote, selectCooldownCheck, selectEggCheck, selectKickOrder, selectSideCheck } from './assignmentsCheck'
 import { parseAssignments, resolveAssignments } from './assignmentsNote'
 import { noteRoster } from './soaksSelect'
 
-const anyScope: Scope = { pulls: null, maxDeaths: null, stopAtCalledWipe: false, phase: null }
+const anyScope: Scope = { pulls: null, maxDeaths: null, maxLimit: null, stopAtCalledWipe: false, phase: null }
 const assignmentsOf = (note: string) => resolveAssignments(parseAssignments(note, noteRoster([fixtureReport])), {})
 
 describe('side check', () => {
@@ -73,5 +73,31 @@ describe('Shattering groups from the note', () => {
       recognised: 3,
     })
     expect(assignedGroupsNote(assignmentsOf('Left: Brakka'))).toBeNull()
+  })
+})
+
+describe('cooldown check', () => {
+  const assignments = assignmentsOf('time:30;ph:1;tag:Tavish;spellid:98008;\ntime:10;ph:2;tag:Mirelle;spellid:64843;')
+
+  it('compares each planned cast with the nearest cast of the pull: on time within 5 s, else early or late; missed; dead', () => {
+    const check = selectCooldownCheck([fixtureReport], anyScope, assignments.cooldowns)
+    const row = (name: string) => check.rows.find((r) => r.plan.player === name)!
+    expect(row('Tavish').uses.map((u) => [u.item.record.pull, u.item.record.t, u.status, u.deltaMs])).toEqual([
+      [1, 30_000, 'onTime', 1000],
+      [2, 30_000, 'early', -8000],
+      [3, 30_000, 'missed', null],
+    ])
+    // phase 2 of pull 1 never came; P2 + 10 s is 225 s in pull 2 and 222 s in pull 3
+    expect(row('Mirelle').uses.map((u) => [u.item.record.pull, u.item.record.t, u.status, u.deltaMs])).toEqual([
+      [2, 225_000, 'late', 12_000],
+      [3, 222_000, 'dead', null],
+    ])
+    expect(row('Mirelle').uses[1].item.record.deathsBefore).toBe(1)
+    expect(check.counts).toEqual({ onTime: 1, early: 1, late: 1, missed: 1, dead: 1 })
+  })
+
+  it('follows the death limit at the planned time', () => {
+    const check = selectCooldownCheck([fixtureReport], { ...anyScope, maxDeaths: 0 }, assignments.cooldowns)
+    expect(check.rows.find((r) => r.plan.player === 'Mirelle')!.uses.map((u) => u.status)).toEqual(['late'])
   })
 })

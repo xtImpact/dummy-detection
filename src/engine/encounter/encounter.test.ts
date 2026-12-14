@@ -178,6 +178,21 @@ describe('deaths and life', () => {
     expect(at(1001).isDeadAt(1, 50_000)).toBe(false)
   })
 
+  it('aliveMs: time in a window minus death to the next sign of life after the first second', () => {
+    const a = enc({
+      streams: {
+        deaths: [ev('death', 10_000, 1, { targetID: 4 }), ev('death', 30_000, 1, { targetID: 4 })],
+        // battle res after the first death; the cast 500 ms after the second is ignored
+        bossRequested: [ev('cast', 15_000, 1, { sourceID: 4 }), ev('cast', 30_500, 1, { sourceID: 4 })],
+      },
+    }).attempt(1)!
+    expect(a.aliveMs(4, 0, 40_000)).toBe(10_000 + 15_000) // dead 10–15 s and from 30 s
+    expect(a.aliveMs(4, 12_000, 20_000)).toBe(5000) // the window starts while dead
+    expect(a.aliveMs(4, 31_000, 40_000)).toBe(0)
+    expect(a.aliveMs(1, 0, 40_000)).toBe(40_000) // never died
+    expect(a.aliveMs(4, 20_000, 20_000)).toBe(0)
+  })
+
   it('signs of life: casts in the healer stream and damage taken count, damage done does not', () => {
     const dead = (sign: object) =>
       enc({

@@ -12,7 +12,7 @@
  * against the places that exist and falls back to the nearest valid one.
  */
 import { REPORT_CODE_PATTERN } from '../contracts/api'
-import { DEFAULT_MAX_DEATHS, DEFAULT_SCOPE, MAX_DEATHS_LIMIT, type Scope } from '../contracts/scope'
+import { DEFAULT_MAX_DEATHS, DEFAULT_MAX_LIMIT, DEFAULT_SCOPE, MAX_DEATHS_LIMIT, MAX_LIMIT_LIMIT, type Scope } from '../contracts/scope'
 
 export const ALL_NIGHTS = 'all'
 export const FIXTURE_LOG = 'fixture'
@@ -109,13 +109,16 @@ export function scopeToQuery(scope: Scope): string {
   if (scope.pulls !== null && scope.pulls.length > 0) parts.push(`pulls=${normalisePulls(scope.pulls).join(',')}`)
   if (scope.maxDeaths === null) parts.push('deaths=any')
   else if (scope.maxDeaths !== DEFAULT_MAX_DEATHS) parts.push(`deaths=${scope.maxDeaths}`)
+  if (scope.maxLimit === null) parts.push('limit=any')
+  else if (scope.maxLimit !== DEFAULT_MAX_LIMIT) parts.push(`limit=${scope.maxLimit}`)
   if (!scope.stopAtCalledWipe) parts.push('wipe=off')
   if (scope.phase !== null) parts.push(`phase=${encodeURIComponent(scope.phase)}`)
   return parts.join('&')
 }
 
 /**
- * The scope of a query. `pulls` absent = all; `deaths` absent = 3, `any` = no limit;
+ * The scope of a query. `pulls` absent = all; `deaths` absent = 3, `any` = no limit; `limit`
+ * (the boss's own, Ula'tek: hatched Vipers) absent = 2, `any` = no limit;
  * `wipe=off` keeps records after the called wipe; `phase` must be a known phase key.
  * Values that make no sense fall back to the default.
  */
@@ -132,11 +135,16 @@ export function scopeFromQuery(
   const deaths = query.deaths?.trim().toLowerCase()
   if (deaths === 'any') maxDeaths = null
   else if (deaths !== undefined && /^\d+$/.test(deaths)) maxDeaths = Math.min(MAX_DEATHS_LIMIT, Number(deaths))
+  let maxLimit: number | null = DEFAULT_MAX_LIMIT
+  const limit = query.limit?.trim().toLowerCase()
+  if (limit === 'any') maxLimit = null
+  else if (limit !== undefined && /^\d+$/.test(limit)) maxLimit = Math.min(MAX_LIMIT_LIMIT, Number(limit))
   const phase = query.phase && (options.phases ?? []).includes(query.phase) ? query.phase : null
   return {
     ...DEFAULT_SCOPE,
     pulls,
     maxDeaths,
+    maxLimit,
     stopAtCalledWipe: query.wipe?.toLowerCase() !== 'off',
     phase,
   }

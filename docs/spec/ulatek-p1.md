@@ -212,6 +212,10 @@ Order of all carrier records of a pull: round number, then moment, then player n
 
 ---
 
+### 3.10 Hatched Vipers (the boss limit)
+
+Every egg fail of kind wave or collision (3.4) hatches a Viper; bumps are valid plays. A collision hatches one per carrier in it. `PullSummary.limitTs` = the moments of these fails in the pull, ascending; the scope's boss limit (screens 1.1, default 2) counts them.
+
 ## 4. Waves (`waves`)
 
 Every Caustic Waves **direct** hit (1292403, type damage, not a tick) on a player, in any phase, is a wave record.

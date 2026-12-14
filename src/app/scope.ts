@@ -8,8 +8,16 @@ import type { InScope, PhaseAt, PullInScope, Scope } from '../contracts/scope'
 export const inScope: InScope = (moment, pull, scope) => {
   if (scope.pulls !== null && !scope.pulls.includes(moment.pull)) return false
   if (scope.maxDeaths !== null && moment.deathsBefore > scope.maxDeaths) return false
+  if (scope.maxLimit !== null && pull.limitTs && limitBefore(pull.limitTs, moment.t) > scope.maxLimit) return false
   if (scope.stopAtCalledWipe && pull.wipeCalledT !== null && moment.t > pull.wipeCalledT) return false
   return true
+}
+
+/** how many of the ascending times are strictly before t */
+function limitBefore(times: readonly number[], t: number): number {
+  let n = 0
+  while (n < times.length && times[n] < t) n += 1
+  return n
 }
 
 export const pullInScope: PullInScope = (pull, scope) => scope.pulls === null || scope.pulls.includes(pull.n)

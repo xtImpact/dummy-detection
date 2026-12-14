@@ -230,7 +230,8 @@ describe('wardens', () => {
       ],
       streams: {
         hitsWithHealth: tankSignals(1, 1000),
-        deaths: [ev('death', 50_000, 1, { targetID: 6 })],
+        // player 3 dies halfway through P2 (100–300 s) and stays dead
+        deaths: [ev('death', 50_000, 1, { targetID: 6 }), ev('death', 200_000, 1, { targetID: 3 })],
         bossRequested: [
           ev('death', 150_000, 1, { targetID: WARDEN, targetInstance: 1 }),
           ev('death', 153_400, 1, { targetID: WARDEN, targetInstance: 2 }),
@@ -246,11 +247,11 @@ describe('wardens', () => {
     const result = wardens.analyze(encounter, extra)
     expect(result.pulls).toEqual([
       {
-        pull: 1, t: 100_000, deathsBefore: 1, kills: 2, killSyncMs: 3400,
-        players: [{ player: 1, damage: 600 }, { player: 3, damage: 400 }], total: 1000,
+        pull: 1, t: 100_000, deathsBefore: 1, kills: 2, killSyncMs: 3400, durationMs: 200_000,
+        players: [{ player: 1, damage: 600, aliveMs: 200_000 }, { player: 3, damage: 400, aliveMs: 100_000 }], total: 1000,
         sides: [{ instance: 1, players: [1] }, { instance: 2, players: [3] }],
       },
-      { pull: 3, t: 100_000, deathsBefore: 0, kills: 1, killSyncMs: null, players: [], total: 0, sides: [] },
+      { pull: 3, t: 100_000, deathsBefore: 0, kills: 1, killSyncMs: null, durationMs: 200_000, players: [], total: 0, sides: [] },
     ])
     expect(result.groups).toEqual([
       { key: 'A', tank: 1, members: [1] },

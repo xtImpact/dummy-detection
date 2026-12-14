@@ -1,16 +1,18 @@
 /**
  * The assignments note against the log (screens 5.6): P2 sides, P2 egg carriers, the
- * Anguished Cry kick order, and the Shattering groups for the soak check. Pure.
+ * Anguished Cry kick order, the cooldown plan, and the Shattering groups for the soak check. Pure.
  */
 import type { Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
 import type { InterruptRecord } from '../../../engine/kit'
 import { flatten, nightsInScope, type FromNight } from '../../../panels'
 import { mechanicOf } from '../../mechanicOf'
+import type { Moment } from '../../../contracts/report'
 import { anguishedCryInterrupts } from '../engine/anguishedCryInterrupts'
+import { raidCooldowns } from '../engine/raidCooldowns'
 import { p2EggCarries, type P2Egg, type P2EggCarry } from '../engine/p2EggCarries'
 import { wardens, type WardenPull } from '../engine/wardens'
-import type { Assignments } from './assignmentsNote'
+import type { Assignments, PlannedCooldown } from './assignmentsNote'
 import { classIn, compareNames, nameIn } from './p1Select'
 import type { ParsedNote } from './soaksNote'
 
@@ -209,4 +211,94 @@ function classOfName(reports: readonly Report[], name: string): string {
     if (player) return player.class
   }
   return ''
+}
+
+// ---------------------------------------------------------------- cooldown plan
+
+/** a cast this close to the planned time is on time */
+export const COOLDOWN_ON_TIME_MS = 5000
+/** a cast further away than this does not belong to the planned time */
+export const COOLDOWN_MATCH_MS = 30_000
+
+export type CooldownStatus = 'onTime' | 'early' | 'late' | 'missed' | 'dead'
+
+/** Moment = the planned time in that pull. */
+export interface CooldownUse {
+  item: FromNight<Moment>
+  status: CooldownStatus
+  /** cast − planned time, ms; null when there was no cast */
+  deltaMs: number | null
+}
+
+export interface CooldownRow {
+  plan: PlannedCooldown
+  playerClass: string
+  /** one per pull in scope that reached the planned time with the player present */
+  uses: CooldownUse[]
+}
+
+export interface CooldownCheck {
+  /** note order */
+  rows: CooldownRow[]
+  counts: Record<CooldownStatus, number>
+}
+
+/**
+ * Per planned cooldown and pull: the planned time (phase 1 from the pull start, phase N from
+ * the start of the pull's Nth phase), the player's nearest unused cast of the spell within
+ * 30 s (plans of the same player and spell take casts in time order), and its status.
+ */
+export function selectCooldownCheck(reports: readonly Report[], scope: Scope, plans: readonly PlannedCooldown[]): CooldownCheck {
+  const rows: CooldownRow[] = plans.map((plan) => ({ plan, playerClass: '', uses: [] }))
+  const counts: Record<CooldownStatus, number> = { onTime: 0, early: 0, late: 0, missed: 0, dead: 0 }
+  for (const report of reports) {
+    const ids = new Map(report.roster.map((p) => [p.name, p.id]))
+    const found: { row: CooldownRow; use: CooldownUse }[] = []
+    for (const record of mechanicOf(report, raidCooldowns) ?? []) {
+      const pull = report.pulls.find((p) => p.n === record.pull)
+      if (!pull) continue
+      const used = new Set<number>()
+      // plans in time order, so that repeated plans of one spell take the casts in order
+      const timed = rows
+        .map((row) => {
+          const id = ids.get(row.plan.player)
+          const phase = row.plan.phase === 1 ? pull.phases[0] : pull.phases[row.plan.phase - 1]
+          if (id === undefined || !pull.playerIds.includes(id) || !phase) return null
+          const t = phase.startMs - pull.startMs + row.plan.seconds * 1000
+          return t <= pull.endMs - pull.startMs ? { row, id, t } : null
+        })
+        .filter((x) => x !== null)
+        .sort((a, b) => a.t - b.t)
+      for (const { row, id, t } of timed) {
+        if (row.playerClass === '') row.playerClass = classIn(report, id)
+        let best: number | null = null
+        record.casts.forEach((cast, i) => {
+          if (used.has(i) || cast.player !== id || cast.spellId !== row.plan.spellId) return
+          const delta = cast.t - t
+          if (Math.abs(delta) > COOLDOWN_MATCH_MS) return
+          if (best === null || Math.abs(delta) < Math.abs(record.casts[best].t - t)) best = i
+        })
+        let use: CooldownUse
+        const moment = { pull: record.pull, t, deathsBefore: record.deaths.filter((d) => d.t < t).length }
+        if (best !== null) {
+          used.add(best)
+          const deltaMs = record.casts[best].t - t
+          const status = Math.abs(deltaMs) <= COOLDOWN_ON_TIME_MS ? 'onTime' : deltaMs < 0 ? 'early' : 'late'
+          use = { item: { report, record: moment }, status, deltaMs }
+        } else {
+          const died = record.deaths.some((d) => d.player === id && d.t < t)
+          use = { item: { report, record: moment }, status: died ? 'dead' : 'missed', deltaMs: null }
+        }
+        found.push({ row, use })
+      }
+    }
+    // the scope (death limit at the planned time, chosen pulls, called wipe)
+    const kept = new Set(flatten(nightsInScope([report], () => found.map((f) => f.use.item.record), scope)).map((x) => x.record))
+    for (const { row, use } of found) {
+      if (!kept.has(use.item.record)) continue
+      row.uses.push(use)
+      counts[use.status] += 1
+    }
+  }
+  return { rows, counts }
 }

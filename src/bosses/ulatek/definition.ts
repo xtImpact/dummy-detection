@@ -121,6 +121,7 @@ export const MECHANIC = {
   eggDamage: 'eggDamage',
   p2EggCarries: 'p2EggCarries',
   anguishedCryInterrupts: 'anguishedCryInterrupts',
+  raidCooldowns: 'raidCooldowns',
 } as const
 
 export const P1_MECHANIC_ORDER = [MECHANIC.eggCarriers, MECHANIC.waves, MECHANIC.soaks, MECHANIC.tankDuty]
@@ -136,6 +137,7 @@ export const REST_MECHANIC_ORDER = [
   MECHANIC.eggDamage,
   MECHANIC.p2EggCarries,
   MECHANIC.anguishedCryInterrupts,
+  MECHANIC.raidCooldowns,
 ]
 
 /** Egg NPCs per phase, with how many of the last to die in each wave are marked. */

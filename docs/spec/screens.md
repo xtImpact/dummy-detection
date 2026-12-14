@@ -17,6 +17,7 @@ Every Overview and Mechanics panel works on the **records in scope**. A record i
 | Night | The record belongs to the open log, or to any stored log in "All raid nights". | – |
 | Pull selection | No pull chosen = every pull. Otherwise the record's pull number is in the chosen set. In "All raid nights" there is no pull selection. | all pulls |
 | Max deaths | The record's `deathsBefore` is **less than or equal to** the limit. "Any" = no limit. | 3 (old app: 4) |
+| Boss limit | **New.** For a boss with its own limit (Ula'tek: **max hatched Vipers**, spec ulatek-p1.md 3.10), the record is left out when more of the pull's limit events than the limit lie **strictly before** its `t`. "Any" = no limit. Query `limit=<n>` or `limit=any`; absent = the default. A sidebar stepper under Max deaths, shown only for such a boss. | 2 |
 | Called wipe | **New.** When the switch is on and the pull has a called-wipe time, the record is left out if its `t` is **greater than** that time (a record exactly at the called-wipe time stays). Pulls without a called wipe are unaffected. | on |
 | Phase (Overview only) | See each panel. | all phases |
 
@@ -662,13 +663,13 @@ The kick panel (8.1) for Malice, kicked records and went-off records of `maliceI
 
 ### 5.4 Wardens
 
-Data: Warden pull summaries (`wardens`): pull, P2 start time, `deathsBefore` at P2 start, Warden kills, time between the two kills (when both died), total Warden damage, damage per player.
+Data: Warden pull summaries (`wardens`): pull, P2 start time, `deathsBefore` at P2 start, Warden kills, time between the two kills (when both died), total Warden damage, P2 duration, damage and time alive per player.
 
 Scope: by the summary's `deathsBefore` (at P2 start) and its P2 start `t`. Order: default.
 
 Content:
 - One card per pull: "pull N · P2 from <time>"; sync pill with the kill gap in seconds (one decimal; good ≤ 5000 ms, else warning) when both died, else neutral "N/2 Wardens dead"; Warden damage total; links (P2 start to pull end).
-- Damage ranking (8.3) over the pulls' player damage, split into P2 group tables; title pill with the group's total damage.
+- Damage ranking (8.3) over the pulls' player damage, split into P2 group tables; title pill with the group's total damage. With the time alive columns.
 
 Empty state: no pull in scope reached P2 (death limit counted at P2 start).
 
@@ -678,14 +679,16 @@ The avoidable-hit panel (8.2) for `p2Avoidable` (Acidic Burst, Acidic Expulsion,
 
 ### 5.6 Assignments (rulings 17)
 
-One assignments note for the raid, pasted once (stored in the browser with the use chosen per line). Data: `wardens` pulls with their sides, `p2EggCarries`, `anguishedCryInterrupts`.
+One assignments note for the raid, pasted once (stored in the browser with the use chosen per line). Data: `wardens` pulls with their sides, `p2EggCarries`, `anguishedCryInterrupts`, `raidCooldowns`.
 
 **Reading the note** (any format; Viserio's exact export is not known yet). Colour codes are removed; raid markers (`{star}`, `{rt1}`, …) become their names. Names are matched as in 6.1 (spellings), against the players of the shown nights.
 1. `intstart` … `intend`: every non-empty line between them is one kick line ("Kick N" plus its markers); words that are not players are listed as unknown names (role words such as healer, melee or group2 are not).
 2. An NSRT line (it has a `tag:`, `text:`, `time:`, `ph:`, `spellid:`, `assign:`, `EncounterID:` or `invitelist:` field, fields separated by `;`): `EncounterID` and `invitelist` lines are skipped; the players are those in `tag:` (other words unknown) and in `assign:`; the label is `text:` (else the rest of `assign:`, else "Spell N"); with a `time:` the line shows "P<ph> m:ss" (phase 1 when missing).
-3. Any other line: the players named on it; the other words are its label. A line without players is the heading of the lines below it (until the next heading or a kick block).
+3. Any other line: the players named on it; the other words are its label. A line without players is the heading of the lines below it (until the next heading, a blank line or a kick block). NSRT lines never take a heading. Names in the note's `invitelist` (realm dropped) count as raid members on any line even when the logs do not have them; they are listed as not in the logs. NSRT times: `ph:1` counts from the pull start and is shown as "3:34", a later phase as "P2 0:30"; a line with `spellid` and no `text` is a cooldown line, labelled with the spell's name.
 
-Each line has a key (heading, label, repeat number) and a guessed use, the first that fits the heading and label: kick lines → kick; "egg(s)" with "big" or "doomscale" → Doomscale egg, with "small" → small eggs, else not checked; "left" → side A; "right" → side B; "side(s)" → side A, then side B, then not checked; "intermission", "shattering" or "tentacle(s)" → Shattering group 1, 2, 3 in order, then not checked; else not checked. The user can change any line's use. Players of lines with the same use are merged; kick lines stay one per line, in note order; a side is labelled by its first line.
+Each line has a key (heading, label, repeat number) and a guessed use, the first that fits the heading and label: kick lines → kick; cooldown lines → cooldown timing; "intermission" or "shattering" → Shattering group 1, 2, 3 in order, then not checked; "egg(s)" with "big" or "doomscale" → Doomscale egg, with "small" → small eggs, else not checked; "soak(s)" → not checked (P1 soaks belong to the soaks note); "left" → side A; "right" → side B; "side(s)" → side A, then side B, then not checked; else not checked. The user can change any line's use. Players of lines with the same use are merged; kick lines stay one per line, in note order; a side is labelled by its first line.
+
+**Cooldown timings** (shown when the plan has cooldowns): one row per player and cooldown line, in note order. Per pull of a night where the player is present and the planned time is reached (phase 1: seconds from the pull start; phase N: from the start of the pull's Nth phase; the time ≤ the pull's length): the player's casts of that spell from `raidCooldowns`; plans of one pull are handled in planned-time order and each takes the nearest cast not taken yet within ±30 s. Status: within ±5 s on time, else early or late (signed seconds); no cast: dead by then (a death of the player before the planned time) or not cast. Each such pull is a record with moment = the planned time and `deathsBefore` = the pull's player deaths before it, filtered by the scope. Columns: planned time, player, cooldown, pulls, on time, early, late, not cast, dead; a row expands to one line per pull. Title pills: on time, early or late, not cast (bad > 0).
 
 **Sides** (shown when a side has players): per `wardens` pull in scope with sides, the note's side A is matched to whichever of the pull's sides gives more players on their assigned side (ties: the first side formed). Per player: pulls on the assigned side, pulls on the other side (incidents), P2 pulls with a side; players fighting but not in the note are listed after the assigned ones. Title pills: pulls, players on the other side (bad > 0).
 
@@ -786,6 +789,8 @@ Input: avoidable-hit records (player, ability, damage, lethal). Rows per player:
 ### 8.3 Damage ranking
 
 Input: per-pull summaries with damage per player. Per player: pulls present (summaries listing the player), total damage, average = `round(total / pulls present)`. Sort: total desc, then name. Columns: player, pulls `N×`, total (bold), average per pull.
+
+When the summaries carry time alive (Wardens): per player also alive ms and window ms summed over their pulls, and two more columns: **DPS alive** = `round(total / alive seconds)` (0 when never alive), **Alive** = alive / window as a whole percent, warning colour under 90 %, tooltip "alive m:ss of m:ss". A player with any summary lacking it shows "—" in both.
 
 ---
 

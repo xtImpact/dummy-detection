@@ -14,6 +14,7 @@ import { p2Avoidable } from './p2Avoidable'
 import { p2EggCarries } from './p2EggCarries'
 import { p3Avoidable } from './p3Avoidable'
 import { p3Burn } from './p3Burn'
+import { raidCooldowns } from './raidCooldowns'
 import { wardens } from './wardens'
 
 export const restMechanics: MechanicModule<any, any>[] = [
@@ -28,6 +29,7 @@ export const restMechanics: MechanicModule<any, any>[] = [
   eggDamage,
   p2EggCarries,
   anguishedCryInterrupts,
+  raidCooldowns,
 ]
 
 /** Heart windows of any fight, from its Venomous Heart / Rage of the Shackled buff events. */

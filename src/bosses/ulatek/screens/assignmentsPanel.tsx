@@ -4,15 +4,19 @@
  * against the log. The note's Shattering groups feed the Shattering soak check.
  */
 import { useState } from 'react'
-import { ClipboardList, Egg, RotateCcw, Split, TriangleAlert, Zap } from 'lucide-react'
+import { ClipboardList, Egg, HeartPulse, RotateCcw, Split, TriangleAlert, Zap } from 'lucide-react'
 import { useReports, useScope } from '../../../app/context'
 import { MomentLine } from '../../../app/pieces'
 import { useStoredSetting } from '../../../app/settings'
-import { Button, Card, DataTable, EmptyState, Note, Pill, type Column } from '../../../ui'
+import { Button, Card, DataTable, EmptyState, Note, Pill, formatSignedSeconds, type Column } from '../../../ui'
 import {
+  COOLDOWN_ON_TIME_MS,
+  selectCooldownCheck,
   selectEggCheck,
   selectKickOrder,
   selectSideCheck,
+  type CooldownRow,
+  type CooldownStatus,
   type EggCheck,
   type EggRow,
   type KickStatus,
@@ -22,6 +26,7 @@ import {
   ASSIGNMENT_USES,
   hasAssignments,
   parseAssignments,
+  planTimeText,
   resolveAssignments,
   useOf,
   type AssignmentUse,
@@ -64,8 +69,8 @@ export function AssignmentsPanel() {
       {!active ? (
         <EmptyState icon={ClipboardList} title="No assignments yet">
           Paste the raid&apos;s assignments, for example the Viserio export for NSRT or MRT, and pick what each line is for. The
-          P2 sides, egg carriers and Anguished Cry kick order are then checked here, and Shattering groups go to the Shattering
-          soak check.
+          P2 sides, egg carriers, Anguished Cry kick order and cooldown timings are then checked here, and Shattering groups go
+          to the Shattering soak check.
         </EmptyState>
       ) : (
         <>
@@ -75,6 +80,7 @@ export function AssignmentsPanel() {
             <EggCard check={selectEggCheck(reports, scope, assignments, 'small')} title="Small eggs in P2" night={allNights} />
           </div>
           <KickCard assignments={assignments} night={allNights} reports={reports} scope={scope} />
+          <CooldownCard assignments={assignments} night={allNights} reports={reports} scope={scope} />
         </>
       )}
     </div>
@@ -185,9 +191,9 @@ function NoteCard(props: {
         {props.editing && parsed.lines.length > 0 && (
           <p className="text-xs text-ink-faint">Save the note to choose what each line is for.</p>
         )}
-        <Note tone="info" title="Read from the documented NSRT format">
-          Viserio&apos;s exact export has not been seen yet, so the uses are guesses from words like side, egg, kick and
-          intermission. Change any that are wrong; the choices are kept with the note.
+        <Note tone="info" title="Uses are guessed">
+          Each line&apos;s use is guessed from words like side, egg, soak, kick and intermission, and cooldown lines from their
+          spell. Change any that are wrong; the choices are kept with the note.
         </Note>
       </div>
     </Card>
@@ -371,3 +377,86 @@ function KickCard(props: { assignments: Assignments; reports: ReturnType<typeof 
     </Card>
   )
 }
+
+// ---------------------------------------------------------------- cooldowns
+
+const COOLDOWN_PILL: Record<CooldownStatus, { tone: 'good' | 'bad' | 'warn' | 'neutral'; text: string }> = {
+  onTime: { tone: 'good', text: 'on time' },
+  early: { tone: 'warn', text: 'early' },
+  late: { tone: 'warn', text: 'late' },
+  missed: { tone: 'bad', text: 'not cast' },
+  dead: { tone: 'neutral', text: 'dead by then' },
+}
+
+const countOf = (row: CooldownRow, status: CooldownStatus) => row.uses.filter((u) => u.status === status).length
+
+function CooldownCard(props: { assignments: Assignments; reports: ReturnType<typeof useReports>['reports']; scope: ReturnType<typeof useScope>; night: boolean }) {
+  if (props.assignments.cooldowns.length === 0) return null
+  const check = selectCooldownCheck(props.reports, props.scope, props.assignments.cooldowns)
+  const count = (status: CooldownStatus, tone: 'good' | 'bad' | 'warn') => ({
+    key: status,
+    header: COOLDOWN_PILL[status].text.replace(/^./, (c) => c.toUpperCase()),
+    align: 'right' as const,
+    sortValue: (r: CooldownRow) => countOf(r, status),
+    render: (r: CooldownRow) => <Count value={countOf(r, status)} tone={tone} />,
+  })
+  const columns: Column<CooldownRow>[] = [
+    { key: 'when', header: 'Planned', sortValue: (r) => r.plan.phase * 100_000 + r.plan.seconds, sortFirst: 'asc', render: (r) => <span className="font-mono tabular-nums">{planTimeText(r.plan)}</span> },
+    { key: 'player', header: 'Player', sortValue: (r) => r.plan.player, render: (r) => <NameChip name={r.plan.player} playerClass={r.playerClass || undefined} /> },
+    { key: 'spell', header: 'Cooldown', sortValue: (r) => r.plan.name, render: (r) => <span className="text-ink">{r.plan.name}</span> },
+    { key: 'pulls', header: 'Pulls', align: 'right', sortValue: (r) => r.uses.length, render: (r) => r.uses.length },
+    count('onTime', 'good'),
+    count('early', 'warn'),
+    count('late', 'warn'),
+    count('missed', 'bad'),
+    { key: 'dead', header: 'Dead', align: 'right', sortValue: (r) => countOf(r, 'dead'), render: (r) => <span className="text-ink-muted">{countOf(r, 'dead')}</span> },
+  ]
+  const pulls = check.rows.reduce((n, r) => Math.max(n, r.uses.length), 0)
+  return (
+    <Card
+      title="Cooldown timings"
+      icon={HeartPulse}
+      subtitle={`Each planned cooldown against the player's nearest cast of it within 30 s, in every pull that got that far with them in it. Within ${COOLDOWN_ON_TIME_MS / 1000} s is on time. Phase 1 times count from the pull start, later phases from the start of the pull's phase of that number.`}
+      padded={false}
+      actions={
+        pulls > 0 && (
+          <span className="flex gap-1">
+            <Pill size="sm" tone="good">{`${check.counts.onTime} on time`}</Pill>
+            <Pill size="sm" tone={check.counts.early + check.counts.late > 0 ? 'warn' : 'neutral'}>
+              {`${check.counts.early + check.counts.late} early or late`}
+            </Pill>
+            <Pill size="sm" tone={check.counts.missed > 0 ? 'bad' : 'good'}>{`${check.counts.missed} not cast`}</Pill>
+          </span>
+        )
+      }
+    >
+      {pulls === 0 ? (
+        <EmptyState compact icon={HeartPulse} title="No pull in scope reached a planned cooldown">
+          The plan has {props.assignments.cooldowns.length} cooldowns. Logs analysed before cooldown casts were recorded show them
+          after a new analysis.
+        </EmptyState>
+      ) : (
+        <DataTable
+          dense
+          columns={columns}
+          rows={check.rows}
+          rowKey={(r) => `${r.plan.player}|${r.plan.spellId}|${r.plan.phase}|${r.plan.seconds}`}
+          canExpand={(r) => r.uses.length > 0}
+          renderDetail={(r) => (
+            <div className="space-y-1.5 px-2 py-2">
+              {r.uses.map((use, i) => (
+                <MomentLine key={itemKey(use.item, i)} report={use.item.report} moment={use.item.record} night={props.night}>
+                  <Pill size="sm" tone={COOLDOWN_PILL[use.status].tone}>
+                    {COOLDOWN_PILL[use.status].text}
+                  </Pill>
+                  {use.deltaMs !== null && <span className="font-mono tabular-nums text-ink-muted">{formatSignedSeconds(use.deltaMs)}</span>}
+                </MomentLine>
+              ))}
+            </div>
+          )}
+        />
+      )}
+    </Card>
+  )
+}
+

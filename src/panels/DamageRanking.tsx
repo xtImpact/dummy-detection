@@ -3,7 +3,7 @@
  * optionally split into group tables.
  */
 import type { ReactNode } from 'react'
-import { Card, DataTable, Pill, formatDamage, type Column } from '../ui'
+import { Card, DataTable, Pill, formatDamage, formatDuration, formatPercent, type Column } from '../ui'
 import { CardColumns, Count, EmptyGroupNote, GroupTitle, PlayerCell } from './common'
 import { selectDamageRanking, type RankedPull, type RankingRow } from './ranking'
 import { countRecords, pullsText, splitByGroups, type NightRecords, type PlayerGroup } from './records'
@@ -31,6 +31,33 @@ function RankingTable(props: { rows: RankingRow[]; title: ReactNode; pill: React
     },
     { key: 'average', header: 'Per pull', align: 'right', render: (row) => formatDamage(row.average) },
   ]
+  // Warden records carry each player's time alive; then DPS counts only the time alive
+  if (props.rows.some((row) => row.alive)) {
+    columns.push(
+      {
+        key: 'dps',
+        header: 'DPS alive',
+        align: 'right',
+        render: (row) => (row.alive ? formatDamage(row.alive.dps) : '—'),
+      },
+      {
+        key: 'share',
+        header: 'Alive',
+        align: 'right',
+        render: (row) =>
+          row.alive ? (
+            <span
+              className={row.alive.share < 0.9 ? 'text-warn' : undefined}
+              title={`alive ${formatDuration(row.alive.aliveMs)} of ${formatDuration(row.alive.durationMs)}`}
+            >
+              {formatPercent(row.alive.share, 0, { fraction: true })}
+            </span>
+          ) : (
+            '—'
+          ),
+      },
+    )
+  }
   return (
     <Card title={props.title} padded={false} actions={props.pill}>
       {props.rows.length === 0 ? (

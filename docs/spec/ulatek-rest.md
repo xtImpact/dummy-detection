@@ -327,7 +327,8 @@ One record per pull that reached P2:
 | moment | P2 start (`deathsBefore` = player deaths before P2 start) |
 | Warden kills | number of `death` events of actors named "Doomscale Warden" in the pull (any time) |
 | kill sync | second Warden death time − first, in ms, when there are at least two; else none |
-| players / total | from 2.4 |
+| duration | pull end − P2 start, ms |
+| players / total | from 2.4; each player also with their time alive (encounter 4.5) from P2 start to the pull end |
 | sides | the pull's Warden sides (4.1) in the order they formed: instance number and players by name |
 
 ### 4.6 Phase 2 egg carries (mechanic `p2EggCarries`)
@@ -339,6 +340,10 @@ Per pull that reached P2, every `applydebuff` of either id on a player at or aft
 ### 4.7 Anguished Cry interrupts (mechanic `anguishedCryInterrupts`)
 
 Interrupts builder (2.2) with: cast = abilities whose name contains "anguished cry" (cast by the Doomscales of P2), no damage id, and one side for everybody, as Vicious Echoes (5.2). Not seen in a log yet (2026-12); the guides describe three kickers per Doomscale.
+
+### 4.8 Raid cooldown casts (mechanic `raidCooldowns`)
+
+Extra: per pull one Casts question for the whole pull, type `cast`, ability in the kit's list of raid, healing and utility cooldowns (`engine/kit/raidCooldowns.ts`, cast ids as NSRT notes name them, with names). One record per pull: moment = pull start; casts by players (actor type Player) of those ids, once per (player, id, time), in time order with t = ms since the pull start; the pull's player deaths with t. Used by the assignments note's cooldown timings (screens 5.6).
 
 ---
 

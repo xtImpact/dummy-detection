@@ -11,14 +11,21 @@ import { wardenGroups, wardenSides, type WardenGroup } from './wardenSides'
 
 export type { WardenGroup } from './wardenSides'
 
+export interface WardenDamage extends DamageByPlayer {
+  /** ms of P2 (start to pull end) the player was alive */
+  aliveMs: number
+}
+
 /** Moment = P2 start. */
 export interface WardenPull extends Moment {
   /** death events of Doomscale Wardens in the pull */
   kills: number
   /** second Warden death − first, ms; null with fewer than two */
   killSyncMs: number | null
-  /** damage to the Wardens from P2 start to the pull end */
-  players: DamageByPlayer[]
+  /** P2 start to pull end, ms */
+  durationMs: number
+  /** damage to the Wardens from P2 start to the pull end, with each player's time alive in it */
+  players: WardenDamage[]
   total: number
   /** who worked on which Warden in this pull (spec 4.1), in the order the sides formed */
   sides: { instance: number; players: number[] }[]
@@ -55,7 +62,8 @@ export const wardens: MechanicModule<WardensResult, PhaseDamage[]> = {
         ...attempt.moment(start),
         kills: deaths.length,
         killSyncMs: deaths.length >= 2 ? deaths[1] - deaths[0] : null,
-        players: entry?.players ?? [],
+        durationMs: attempt.end - start,
+        players: (entry?.players ?? []).map((p) => ({ ...p, aliveMs: attempt.aliveMs(p.player, start, attempt.end) })),
         total: entry?.total ?? 0,
         sides: pullSides[index].map((side) => ({ instance: side.instance, players: side.players })),
       })

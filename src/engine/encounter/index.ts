@@ -238,6 +238,26 @@ function buildAttempt(input: AttemptInput): Attempt {
     const i = upperBound(own, from)
     return !(i < own.length && own[i] <= time)
   }
+  /** ms of [from, to] the player was not dead (4.5): each death lasts until the next sign of life */
+  const aliveMs = (player: number, from: number, to: number) => {
+    const span = Math.max(0, to - from)
+    const list = deathsOf.get(player)
+    if (!list || span === 0) return span
+    const own = signs.get(player) ?? []
+    let dead = 0
+    let covered = from // dead time is counted from here on, so overlapping deaths count once
+    for (const d of [...list].sort((a, b) => a.time - b.time)) {
+      const i = upperBound(own, d.time + 1000)
+      const back = i < own.length ? own[i] : Infinity
+      const s = Math.max(d.time, covered)
+      const e = Math.min(back, to)
+      if (e > s) {
+        dead += e - s
+        covered = e
+      }
+    }
+    return span - dead
+  }
 
   // ---- phases (4.6, rulings wcl 3)
   const first = boss.phases[0]
@@ -293,6 +313,7 @@ function buildAttempt(input: AttemptInput): Attempt {
     firstDeathBetween,
     diedBetween: (player, from, to) => firstDeathBetween(player, from, to) !== undefined,
     isDeadAt,
+    aliveMs,
     isLethal(hit) {
       if ((hit.overkill ?? 0) > 0) return true
       return hit.targetID != null && firstDeathBetween(hit.targetID, hit.timestamp - 50, hit.timestamp + 50) !== undefined

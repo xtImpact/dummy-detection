@@ -36,14 +36,14 @@ describe('route parse and format', () => {
       log: CODE,
       boss: 'ulatek',
       view: { category: 'mechanics', phase: 'p1', panel: 'egg-fails' },
-      scope: { pulls: [3, 7], maxDeaths: null, stopAtCalledWipe: false, phase: null },
+      scope: { pulls: [3, 7], maxDeaths: null, maxLimit: null, stopAtCalledWipe: false, phase: null },
     },
     {
       kind: 'log',
       log: 'all',
       boss: 'ulatek',
       view: { category: 'overview', panel: 'heart' },
-      scope: { pulls: null, maxDeaths: 0, stopAtCalledWipe: true, phase: 'p2' },
+      scope: { pulls: null, maxDeaths: 0, maxLimit: 4, stopAtCalledWipe: true, phase: 'p2' },
     },
     { kind: 'log', log: CODE, boss: 'ulatek', view: { category: 'compare', view: 'casts' }, scope: DEFAULT_SCOPE },
   ]
@@ -54,8 +54,8 @@ describe('route parse and format', () => {
 
   it('writes the query inside the hash and leaves defaults out', () => {
     expect(formatRoute(routes[1])).toBe(`#/${CODE}/ulatek/overview/pulls`)
-    expect(formatRoute(routes[2])).toBe(`#/${CODE}/ulatek/mechanics/p1/egg-fails?pulls=3,7&deaths=any&wipe=off`)
-    expect(formatRoute(routes[3])).toBe('#/all/ulatek/overview/heart?deaths=0&phase=p2')
+    expect(formatRoute(routes[2])).toBe(`#/${CODE}/ulatek/mechanics/p1/egg-fails?pulls=3,7&deaths=any&limit=any&wipe=off`)
+    expect(formatRoute(routes[3])).toBe('#/all/ulatek/overview/heart?deaths=0&limit=4&phase=p2')
   })
 })
 
@@ -119,15 +119,20 @@ describe('scope ⇄ query', () => {
   })
 
   it('reads every parameter', () => {
-    expect(scopeFromQuery({ pulls: '7,3,3,x,-1,0', deaths: 'any', wipe: 'off', phase: 'p2' }, { phases })).toEqual({
+    expect(scopeFromQuery({ pulls: '7,3,3,x,-1,0', deaths: 'any', limit: 'any', wipe: 'off', phase: 'p2' }, { phases })).toEqual({
       pulls: [3, 7],
       maxDeaths: null,
+      maxLimit: null,
       stopAtCalledWipe: false,
       phase: 'p2',
     })
     expect(scopeFromQuery({ deaths: '0' }).maxDeaths).toBe(0)
     expect(scopeFromQuery({ deaths: '25' }).maxDeaths).toBe(10)
     expect(scopeFromQuery({ deaths: 'lots' }).maxDeaths).toBe(3)
+    expect(scopeFromQuery({}).maxLimit).toBe(2)
+    expect(scopeFromQuery({ limit: '0' }).maxLimit).toBe(0)
+    expect(scopeFromQuery({ limit: '25' }).maxLimit).toBe(10)
+    expect(scopeFromQuery({ limit: 'lots' }).maxLimit).toBe(2)
     expect(scopeFromQuery({ pulls: 'x' }).pulls).toBeNull()
     expect(scopeFromQuery({ wipe: 'on' }).stopAtCalledWipe).toBe(true)
   })

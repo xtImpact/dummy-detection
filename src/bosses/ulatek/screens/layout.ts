@@ -22,6 +22,10 @@ export const ulatekScreens: BossScreens = {
       'Mephitic Thrash, Spectral Coils, Putrid Membrane, Necrotic Vapors, Rage of the Shackled, Blight Vein',
     tankHitLabel: "Stone Venom / Mother's Wrath",
   },
+  scopeLimit: {
+    label: 'Max hatched Vipers',
+    hint: 'Leave out what happened after more Vipers hatched in the pull: one per egg fail (a wave through an egg or a collision)',
+  },
   mechanics: [
     { phase: PHASE.p1, panels: p1Panels },
     { phase: PHASE.p2, Summary: P2Summary, panels: p2Panels },

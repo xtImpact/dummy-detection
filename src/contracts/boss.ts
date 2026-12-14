@@ -76,6 +76,11 @@ export interface BossModule {
   } | null
   /** run in this order; each writes `report.mechanics[id]` */
   mechanics: MechanicModule<any, any>[]
+  /**
+   * The boss's own scope limit (Ula'tek: hatched Vipers): from the finished mechanics, the
+   * times (ms since the pull start) of the counted events of a pull, for `PullSummary.limitTs`
+   */
+  scopeLimit?: { times(mechanics: Record<string, unknown>, pull: number): number[] }
 }
 
 // ---------------------------------------------------------------- UI half
@@ -124,6 +129,8 @@ export interface BossScreens {
     /** name of the tank-hit mechanic; null = no tank-hit view */
     tankHitLabel: string | null
   }
+  /** the sidebar stepper of BossModule.scopeLimit (Scope.maxLimit); absent without one */
+  scopeLimit?: { label: string; hint: string }
   /** one entry per phase that has panels, in phase order */
   mechanics: {
     /** PhaseDef.key */

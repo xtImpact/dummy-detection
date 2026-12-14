@@ -3,8 +3,11 @@
  * for NSRT or MRT, read without relying on one exact format. Every line that names raid
  * members becomes a labelled player list; the line above it without names is its heading.
  * NSRT reminder lines (`tag:…;text:…`) and NSRT kick blocks (`intstart` … `intend`) are read
- * by their fields. Each line gets a guessed use, which the user can change. Pure.
+ * by their fields; NSRT cooldown lines (`spellid:…`) become a cooldown plan. Names in the
+ * note's invite list count as raid members even when the log does not have them. Each line
+ * gets a guessed use, which the user can change. Pure.
  */
+import { RAID_COOLDOWNS } from '../engine/raidCooldowns'
 import { nameSpellings } from './soaksNote'
 
 export type AssignmentUse =
@@ -17,6 +20,7 @@ export type AssignmentUse =
   | 'shattering2'
   | 'shattering3'
   | 'kick'
+  | 'cooldown'
 
 export const ASSIGNMENT_USES: readonly { use: AssignmentUse; label: string }[] = [
   { use: 'ignore', label: 'Not checked' },
@@ -25,6 +29,7 @@ export const ASSIGNMENT_USES: readonly { use: AssignmentUse; label: string }[] =
   { use: 'bigEgg', label: 'P2 Doomscale egg' },
   { use: 'smallEgg', label: 'P2 small eggs' },
   { use: 'kick', label: 'Anguished Cry kick' },
+  { use: 'cooldown', label: 'Cooldown timing' },
   { use: 'shattering1', label: 'Shattering group 1' },
   { use: 'shattering2', label: 'Shattering group 2' },
   { use: 'shattering3', label: 'Shattering group 3' },
@@ -36,8 +41,10 @@ export interface AssignmentLine {
   /** the last line above without raid members; '' when none */
   heading: string
   label: string
-  /** NSRT lines with a time: "P2 4:20"; else null */
+  /** NSRT lines with a time: "4:20" from the pull start (phase 1), "P2 0:30" from a later phase; else null */
   when: string | null
+  /** NSRT cooldown lines: the spell and when; else null */
+  cooldown: { spellId: number; phase: number; seconds: number } | null
   /** raid members named on the line, in order, once each */
   players: string[]
   guess: AssignmentUse
@@ -45,7 +52,7 @@ export interface AssignmentLine {
 
 export interface ParsedAssignments {
   lines: AssignmentLine[]
-  /** names in NSRT tags and kick blocks that match nobody, once each */
+  /** names that are not in the logs: from the invite list, NSRT tags and kick blocks, once each */
   unknown: string[]
 }
 
@@ -60,7 +67,25 @@ export interface Assignments {
   shattering: [string[], string[], string[]]
   /** one entry per Anguished Cry, in note order */
   kicks: string[][]
+  /** one entry per player and cooldown line, in note order */
+  cooldowns: PlannedCooldown[]
 }
+
+export interface PlannedCooldown {
+  player: string
+  spellId: number
+  name: string
+  /** the NSRT phase the time counts from; 1 = the pull start */
+  phase: number
+  seconds: number
+}
+
+/** "3:34" from the pull start (phase 1), "P2 0:30" from the start of a later phase */
+export const planTimeText = (plan: { phase: number; seconds: number }) =>
+  `${plan.phase === 1 ? '' : `P${plan.phase} `}${formatTime(plan.seconds)}`
+
+const COOLDOWN_NAME = new Map(RAID_COOLDOWNS.map((c) => [c.id, c.name]))
+export const cooldownName = (spellId: number) => COOLDOWN_NAME.get(spellId) ?? `Spell ${spellId}`
 
 // ---------------------------------------------------------------- cleaning
 
@@ -93,14 +118,29 @@ export function parseAssignments(text: string, roster: readonly string[]): Parse
   for (const name of roster) {
     for (const spelling of nameSpellings(name)) if (!lookup.has(spelling)) lookup.set(spelling, name)
   }
-  const playerOf = (word: string) => nameSpellings(word).map((s) => lookup.get(s)).find((p) => p !== undefined)
-
-  const lines: Omit<AssignmentLine, 'key' | 'guess'>[] = []
-  const kickLines = new Set<number>()
+  // raid members of the invite list the logs do not have
+  const invited = new Set<string>()
+  for (const raw of text.split(/\r?\n/)) {
+    const list = /(^|;)\s*invitelist\s*:([^;]*)/i.exec(raw)?.[2]
+    for (const entry of list?.split(',') ?? []) {
+      const name = entry.split('-')[0].trim()
+      if (name === '' || nameSpellings(name).some((s) => lookup.has(s))) continue
+      invited.add(name)
+      for (const spelling of nameSpellings(name)) if (!lookup.has(spelling)) lookup.set(spelling, name)
+    }
+  }
   const unknown: string[] = []
   const flag = (word: string) => {
     if (!ROLE_WORD.test(word) && !unknown.some((u) => u.toLowerCase() === word.toLowerCase())) unknown.push(word)
   }
+  const playerOf = (word: string) => {
+    const player = nameSpellings(word).map((s) => lookup.get(s)).find((p) => p !== undefined)
+    if (player !== undefined && invited.has(player)) flag(player)
+    return player
+  }
+
+  const lines: Omit<AssignmentLine, 'key' | 'guess'>[] = []
+  const kickLines = new Set<number>()
   /** players and leftover words of a piece of text; `strict` flags words that are not names */
   const split = (piece: string, strict: boolean) => {
     const players: string[] = []
@@ -135,7 +175,10 @@ export function parseAssignments(text: string, roster: readonly string[]): Parse
       continue
     }
     const line = clean(raw)
-    if (line === '') continue
+    if (line === '') {
+      if (!inKicks) heading = '' // a blank line ends a heading
+      continue
+    }
 
     if (inKicks) {
       kickNumber += 1
@@ -143,7 +186,7 @@ export function parseAssignments(text: string, roster: readonly string[]): Parse
       const markers = line.split(/\s+/).filter((w) => MARKERS.includes(w) && w !== '')
       const { players } = split(line.split(/\s+/).filter((w) => !MARKERS.includes(w)).join(' '), true)
       kickLines.add(lines.length)
-      lines.push({ heading: 'Kick order', label: [`Kick ${kickNumber}`, ...markers].join(' '), when: null, players })
+      lines.push({ heading: 'Kick order', label: [`Kick ${kickNumber}`, ...markers].join(' '), when: null, cooldown: null, players })
       continue
     }
 
@@ -155,11 +198,16 @@ export function parseAssignments(text: string, roster: readonly string[]): Parse
       const fromAssign = assign !== undefined ? split(assign, false) : null
       if (fromAssign) for (const p of fromAssign.players) if (!players.includes(p)) players.push(p)
       if (players.length === 0) continue
-      const label = fields.get('text') ?? fromAssign?.rest.join(' ') ?? (fields.has('spellid') ? `Spell ${fields.get('spellid')}` : '')
       const time = Number(fields.get('time'))
-      const phase = fields.get('ph') ?? '1'
-      const when = fields.has('time') && Number.isFinite(time) ? `P${phase} ${formatTime(Math.max(0, time))}` : null
-      lines.push({ heading, label: label.trim(), when, players })
+      const phase = Number(fields.get('ph') ?? '1') || 1
+      const timed = fields.has('time') && Number.isFinite(time)
+      const spellId = Number(fields.get('spellid'))
+      const cooldown = fields.has('spellid') && Number.isInteger(spellId) && timed ? { spellId, phase, seconds: Math.max(0, time) } : null
+      const label = fields.get('text') ?? fromAssign?.rest.join(' ') ?? (fields.has('spellid') ? cooldownName(spellId) : '')
+      // NSRT counts phase 1 times from the pull start
+      const when = timed ? `${phase === 1 ? '' : `P${phase} `}${formatTime(Math.max(0, time))}` : null
+      // NSRT lines stand on their own: no heading
+      lines.push({ heading: '', label: label.trim(), when, cooldown: fields.has('text') ? null : cooldown, players })
       continue
     }
 
@@ -169,7 +217,7 @@ export function parseAssignments(text: string, roster: readonly string[]): Parse
       heading = label
       continue
     }
-    lines.push({ heading, label, when: null, players })
+    lines.push({ heading, label, when: null, cooldown: null, players })
   }
 
   const seen = new Map<string, number>()
@@ -202,12 +250,19 @@ function guessUses(lines: readonly Omit<AssignmentLine, 'key' | 'guess'>[], kick
   let groups = 0
   return lines.map((line, i) => {
     if (kickLines.has(i)) return 'kick'
+    if (line.cooldown) return 'cooldown'
     const words = `${line.heading} ${line.label}`.toLowerCase()
+    if (/\b(intermission|shattering)\b/.test(words)) {
+      groups += 1
+      return groups <= 3 ? (`shattering${groups}` as AssignmentUse) : 'ignore'
+    }
     if (/\b(egg|eggs)\b/.test(words)) {
       if (/\b(big|doomscale)\b/.test(words)) return 'bigEgg'
       if (/\bsmall\b/.test(words)) return 'smallEgg'
       return 'ignore'
     }
+    // P1 soaks ("Left Soak #2") belong to the soaks note, not to the P2 sides
+    if (/\bsoaks?\b/.test(words)) return 'ignore'
     if (/\bleft\b/.test(words)) {
       sides += 1
       return 'sideA'
@@ -219,10 +274,6 @@ function guessUses(lines: readonly Omit<AssignmentLine, 'key' | 'guess'>[], kick
     if (/\bsides?\b/.test(words)) {
       sides += 1
       return sides === 1 ? 'sideA' : sides === 2 ? 'sideB' : 'ignore'
-    }
-    if (/\b(intermission|shattering|tentacles?)\b/.test(words)) {
-      groups += 1
-      return groups <= 3 ? (`shattering${groups}` as AssignmentUse) : 'ignore'
     }
     return 'ignore'
   })
@@ -242,6 +293,7 @@ export function resolveAssignments(parsed: ParsedAssignments, uses: AssignmentUs
     smallEgg: [],
     shattering: [[], [], []],
     kicks: [],
+    cooldowns: [],
   }
   const add = (list: string[], players: readonly string[]) => {
     for (const p of players) if (!list.includes(p)) list.push(p)
@@ -255,6 +307,10 @@ export function resolveAssignments(parsed: ParsedAssignments, uses: AssignmentUs
     } else if (use === 'bigEgg') add(out.bigEgg, line.players)
     else if (use === 'smallEgg') add(out.smallEgg, line.players)
     else if (use === 'kick') out.kicks.push([...line.players])
+    else if (use === 'cooldown' && line.cooldown) {
+      const { spellId, phase, seconds } = line.cooldown
+      for (const player of line.players) out.cooldowns.push({ player, spellId, name: cooldownName(spellId), phase, seconds })
+    }
     else if (use.startsWith('shattering')) add(out.shattering[Number(use.slice(-1)) - 1], line.players)
   }
   out.sides.forEach((side, i) => {
@@ -269,4 +325,5 @@ export const hasAssignments = (a: Assignments) =>
   a.bigEgg.length > 0 ||
   a.smallEgg.length > 0 ||
   a.kicks.length > 0 ||
+  a.cooldowns.length > 0 ||
   a.shattering.some((g) => g.length > 0)

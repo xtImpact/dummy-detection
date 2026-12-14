@@ -15,6 +15,7 @@ import {
   ULATEK_NAME,
   UNAVOIDABLE_RAID_DAMAGE,
 } from '../definition'
+import { hatchedVipers } from './hatchedVipers'
 import { p1Mechanics } from './p1'
 import { heartCompareWindows, restMechanics } from './rest'
 
@@ -29,4 +30,5 @@ export const ulatek: BossModule = {
   tankHits: MECHANIC.tankDuty,
   compareWindows: heartCompareWindows,
   mechanics: [...p1Mechanics, ...restMechanics],
+  scopeLimit: hatchedVipers,
 }

@@ -102,6 +102,21 @@ describe('selectDamageRanking', () => {
       ['Quillon', 2, 301, 151],
       ['Sèverine', 1, 300, 300],
     ])
+    expect(rows[0].alive).toBeNull() // these records carry no time alive
+  })
+
+  it('sums time alive over the pulls for DPS while alive and the share alive', () => {
+    const rows = selectDamageRanking([
+      {
+        report: sampleReport,
+        records: [
+          { pull: 2, t: 0, deathsBefore: 0, durationMs: 100_000, players: [{ player: 5, damage: 3_000_000, aliveMs: 100_000 }] },
+          { pull: 3, t: 0, deathsBefore: 0, durationMs: 100_000, players: [{ player: 5, damage: 1_000_000, aliveMs: 50_000 }] },
+        ],
+      },
+    ])
+    // 4 M over 150 s alive of 200 s
+    expect(rows[0].alive).toEqual({ aliveMs: 150_000, durationMs: 200_000, dps: 26_667, share: 0.75 })
   })
 })
 
@@ -158,5 +173,19 @@ describe('generic panels render', () => {
     const html = render(<DamageRanking nights={[{ report: fixtureReport, records: burn }]} title="Burn" />)
     expect(html).toContain('Burn')
     expect(html).toContain('Quillon')
+    expect(html).not.toContain('DPS alive')
+  })
+
+  it('DamageRanking with time alive shows DPS while alive and the share alive', () => {
+    const nights = [
+      {
+        report: sampleReport,
+        records: [{ pull: 2, t: 0, deathsBefore: 0, durationMs: 200_000, players: [{ player: 5, damage: 4_000_000, aliveMs: 150_000 }] }],
+      },
+    ]
+    const html = render(<DamageRanking nights={nights} title="Wardens" />)
+    expect(html).toContain('DPS alive')
+    expect(html).toContain('>27k<')
+    expect(html).toContain('75%')
   })
 })

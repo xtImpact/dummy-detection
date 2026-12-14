@@ -10,6 +10,11 @@ export interface Scope {
   pulls: readonly number[] | null
   /** a record is kept when `deathsBefore <= maxDeaths`; null = any */
   maxDeaths: number | null
+  /**
+   * The boss's own limit (Ula'tek: hatched Vipers): a record is kept when fewer than or as many
+   * of the pull's `limitTs` as this lie strictly before it; null = any. Bosses without one ignore it
+   */
+  maxLimit: number | null
   /** leave out records after the pull's called wipe */
   stopAtCalledWipe: boolean
   /** Overview phase filter: a phase key; null = all phases. Each panel applies it itself */
@@ -18,10 +23,13 @@ export interface Scope {
 
 export const DEFAULT_MAX_DEATHS = 3
 export const MAX_DEATHS_LIMIT = 10
+export const DEFAULT_MAX_LIMIT = 2
+export const MAX_LIMIT_LIMIT = 10
 
 export const DEFAULT_SCOPE: Scope = {
   pulls: null,
   maxDeaths: DEFAULT_MAX_DEATHS,
+  maxLimit: DEFAULT_MAX_LIMIT,
   stopAtCalledWipe: true,
   phase: null,
 }
@@ -30,6 +38,7 @@ export const DEFAULT_SCOPE: Scope = {
  * THE scope test. True when all of these hold:
  * - `scope.pulls` is null or contains `moment.pull`;
  * - `scope.maxDeaths` is null or `moment.deathsBefore <= scope.maxDeaths`;
+ * - `scope.maxLimit` is null, or the pull has no `limitTs`, or at most that many of them are `< moment.t`;
  * - `scope.stopAtCalledWipe` is off, or `pull.wipeCalledT` is null, or `moment.t <= pull.wipeCalledT`.
  * `pull` is the PullSummary with `n === moment.pull` of the report the record came from.
  * The phase filter is NOT part of it (panels differ; use `PhaseAt`).

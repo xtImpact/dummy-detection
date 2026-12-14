@@ -49,6 +49,45 @@ describe('parseAssignments', () => {
     ])
   })
 
+  it('ends a heading at a blank line; NSRT lines never take one', () => {
+    const parsed = parseAssignments('Side Egg Pickups\nbig egg: Quillon\n\nLeft: Brakka\nSides\ntag:Oduya;assign:Pick up egg: Far', roster)
+    expect(parsed.lines.map((l) => [l.heading, l.label])).toEqual([
+      ['Side Egg Pickups', 'big egg'],
+      ['', 'Left'],
+      ['', 'Pick up egg Far'],
+    ])
+  })
+
+  it('does not take P1 soak lines for sides, nor tentacles for the Shattering', () => {
+    const note = [
+      'time:43;ph:1;tag:Brakka Mirelle;text:Spread in Left Soak #2;dur:5',
+      'tag:Ysolde;assign:Tentacle Soak: Right Soak #1 Filler;',
+      'Sides',
+      'Left: Brakka',
+      'Right: Ysolde',
+    ].join('\n')
+    expect(parseAssignments(note, roster).lines.map((l) => l.guess)).toEqual(['ignore', 'ignore', 'sideA', 'sideB'])
+  })
+
+  it('takes invite list names for raid members even when this log does not have them', () => {
+    const parsed = parseAssignments('Backup: Brakka grømun Whoswl\ninvitelist:Brakka-Eredar,grømun-Eredar,Whoswl-Eredar;', roster)
+    expect(parsed.lines.map((l) => [l.label, l.players])).toEqual([['Backup', ['Brakka', 'grømun', 'Whoswl']]])
+    expect(parsed.unknown).toEqual(['grømun', 'Whoswl'])
+  })
+
+  it('reads cooldown lines: phase 1 times are from the pull start, the spell gets its name', () => {
+    const parsed = parseAssignments('time:214;ph:1;tag:Tavish;spellid:740;\ntime:30;ph:2;tag:Oduya Kestrel;spellid:51052;', roster)
+    expect(parsed.lines.map((l) => [l.label, l.when, l.guess, l.cooldown])).toEqual([
+      ['Tranquility', '3:34', 'cooldown', { spellId: 740, phase: 1, seconds: 214 }],
+      ['Anti-Magic Zone', 'P2 0:30', 'cooldown', { spellId: 51052, phase: 2, seconds: 30 }],
+    ])
+    expect(resolveAssignments(parsed, {}).cooldowns).toEqual([
+      { player: 'Tavish', spellId: 740, name: 'Tranquility', phase: 1, seconds: 214 },
+      { player: 'Oduya', spellId: 51052, name: 'Anti-Magic Zone', phase: 2, seconds: 30 },
+      { player: 'Kestrel', spellId: 51052, name: 'Anti-Magic Zone', phase: 2, seconds: 30 },
+    ])
+  })
+
   it('gives repeated lines their own keys', () => {
     const parsed = parseAssignments('Left: Brakka\nLeft: Mirelle', roster)
     expect(new Set(parsed.lines.map((l) => l.key)).size).toBe(2)

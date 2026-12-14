@@ -85,6 +85,8 @@ export interface PullSummary {
   playerIds: number[]
   /** the pull's tanks (up to two), in rank order */
   tankIds: number[]
+  /** ms since the pull start of the boss's scope-limit events (Ula'tek: hatched Vipers), ascending; absent without one */
+  limitTs?: number[]
   /**
    * Phases the pull reached, in order of their start. Never empty: the first entry is the
    * boss's first phase at the pull start with `bossPct: null` (rulings wcl 3 and 5).

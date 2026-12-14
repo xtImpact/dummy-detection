@@ -100,6 +100,7 @@ export function analyze(encounter: Encounter, extras: Record<string, unknown>, o
     wipeCalledT: a.wipeCalledT,
     playerIds: [...a.players],
     tankIds: [...a.tanks],
+    ...(boss.scopeLimit ? { limitTs: [...boss.scopeLimit.times(mechanics, a.n)].sort((x, y) => x - y) } : {}),
     phases: a.phases.map((p, i) => {
       if (i === 0) return { key: p.key, startMs: p.start, bossPct: null }
       const sample =

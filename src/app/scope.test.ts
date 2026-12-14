@@ -28,6 +28,15 @@ describe('inScope', () => {
     expect(inScope({ pull: 2, t: 1000, deathsBefore: 40 }, pull, scope({ maxDeaths: null }))).toBe(true)
   })
 
+  it('drops a record once more than the boss limit of hatched Vipers came strictly before it (default 2)', () => {
+    const vipers = { ...pull, limitTs: [10_000, 20_000, 30_000] }
+    expect(inScope({ pull: 2, t: 30_000, deathsBefore: 0 }, vipers, scope())).toBe(true) // the third is not before it
+    expect(inScope({ pull: 2, t: 30_001, deathsBefore: 0 }, vipers, scope())).toBe(false)
+    expect(inScope({ pull: 2, t: 30_001, deathsBefore: 0 }, vipers, scope({ maxLimit: 3 }))).toBe(true)
+    expect(inScope({ pull: 2, t: 30_001, deathsBefore: 0 }, vipers, scope({ maxLimit: null }))).toBe(true)
+    expect(inScope({ pull: 2, t: 90_000, deathsBefore: 0 }, pull, scope({ maxLimit: 0 }))).toBe(true) // a boss without one
+  })
+
   it('keeps a record exactly at the called wipe and drops later ones while the switch is on', () => {
     expect(inScope({ pull: 2, t: 200_000, deathsBefore: 0 }, pull, scope())).toBe(true)
     expect(inScope({ pull: 2, t: 200_001, deathsBefore: 0 }, pull, scope())).toBe(false)
