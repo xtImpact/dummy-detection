@@ -35,7 +35,8 @@ the commit on GitHub whose dump says that version, rather than taking the newest
 ## 2. Move the pin
 
 Set `SIMC_COMMIT` in `tools/simc/run.ts` to the new full commit hash. Write down the old one: the
-catalog check in step 4 needs it.
+catalog check in step 4 needs it. Set the same hash in `SIMC_COMMIT` in `src/compare/rules/index.ts`:
+`src/compare/rules/rules.test.ts` checks that every generated file carries that commit.
 
 If the check reported spec changes:
 

@@ -560,7 +560,7 @@ Display names in rule texts: `bloodlust` → "Bloodlust"; else the name of the m
 
 Run by hand after a game patch. About 20 MB of downloads. Optional argument: a local folder holding the files (looked up by file name) instead of downloading.
 
-**Source:** `https://raw.githubusercontent.com/simulationcraft/simc/midnight/` — branch `midnight`. Per class: `SpellDataDump/<class>.txt` and per spec `ActionPriorityLists/default/<class>_<spec>.simc`; class = class name lower-cased without spaces (`deathknight`), spec = spec name with an underscore between a lower-case and an upper-case letter, lower-cased (`beast_mastery`). The current data says game version 12.1.7.71319.
+**Source:** `https://raw.githubusercontent.com/simulationcraft/simc/midnight/` — branch `midnight`. Per class: `SpellDataDump/<class>.txt` and per spec `ActionPriorityLists/default/<class>_<spec>.simc`; class = class name lower-cased without spaces (`deathknight`), spec = spec name with an underscore between a lower-case and an upper-case letter, lower-cased (`beast_mastery`). The current data says game version 12.1.7.71423 (commit `1b05a81`).
 
 | Class | Specs with a list |
 |---|---|

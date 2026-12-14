@@ -2,7 +2,7 @@
 
 | What | Where it is used | Terms |
 |---|---|---|
-| [SimulationCraft](https://github.com/simulationcraft/simc) action priority lists and spell data, branch `midnight`, commit `81cc2a0fcfcd09394d6a192ce26fd84a14c110ae` (game version 12.1.7.71319) | Read by `tools/simc` to generate the rule files in `src/compare/rules/data/`, which ship with this program | GPL-3.0. The generated rule files are derived from SimulationCraft and are distributed under the same license |
+| [SimulationCraft](https://github.com/simulationcraft/simc) action priority lists and spell data, branch `midnight`, commit `1b05a8134b08ca7ca6eb504fb2b7c8676ed0ce3c` (game version 12.1.7.71423) | Read by `tools/simc` to generate the rule files in `src/compare/rules/data/`, which ship with this program | GPL-3.0. The generated rule files are derived from SimulationCraft and are distributed under the same license |
 | [Warcraft Logs](https://www.warcraftlogs.com) API v2 | All log data, fetched at run time with your own API keys | Warcraft Logs terms of service. No log data ships with this program |
 | [Raidbots](https://www.raidbots.com) talent data | Fetched at run time by Compare to name talents | Not redistributed |
 | [Wowhead](https://www.wowhead.com) tooltip script (`wow.zamimg.com/js/tooltips.js`) and icons | Spell, talent and item tooltips and icons, loaded in your browser at run time | Not redistributed |
