@@ -10,6 +10,7 @@ so every Claude Code session opened in this folder has them. You can also call o
 | [add-mechanic](.claude/skills/add-mechanic/SKILL.md) | Tracking something new in a fight (avoidable hits, kicks, add damage, any fail check), adding a panel or a pull-table column, or adding a boss | `SKILL.md` |
 | [find-log-ids](.claude/skills/find-log-ids/SKILL.md) | Finding spell, debuff and NPC numbers and phase numbers in a log for `definition.ts` and the specs; checking why a mechanic finds nothing | `SKILL.md`, `scripts/find-log-ids.mjs` |
 | [release](.claude/skills/release/SKILL.md) | Making a release: version, tag, the Release run, the published image | `SKILL.md`, `scripts/preflight.mjs` |
+| [patch-update](.claude/skills/patch-update/SKILL.md) | After a game patch or SimulationCraft update: moving the pinned commit, regenerating the Compare rules, new specs, catalog ids | `SKILL.md`, `scripts/check-simc.mjs`, `scripts/catalog-check.mjs` |
 
 ## add-mechanic
 
@@ -59,6 +60,22 @@ Makes a release the way `docs/hosting.md` describes, with checks around it:
 5. Follows the Release run with `gh`, then reports the Release page and the image tag. If the
    run fails, it fixes forward with the next version instead of moving the tag.
 
+## patch-update
+
+Brings the Compare rules and the class catalog up to date after a patch:
+
+1. `node .claude/skills/patch-update/scripts/check-simc.mjs` compares the pinned SimulationCraft
+   commit and game version with the newest on the `midnight` branch, and reports specs whose
+   priority list appeared or disappeared. It reads GitHub only.
+2. Moves `SIMC_COMMIT` in `tools/simc/run.ts`, and updates `tools/simc/classes.ts`, `SPEC_IDS` and
+   the spec table when specs changed.
+3. `npm run update-rules`, then reviews the changes in `src/compare/rules/data`. If the format
+   changed, it fixes the parser instead of editing the JSON.
+4. `node .claude/skills/patch-update/scripts/catalog-check.mjs <old commit>` lists catalog spells
+   whose ids changed between the old and new spell dumps.
+5. Updates `NOTICE.md` and the specs, runs the checks, looks at Compare on a stored log, and asks
+   whether to make a release, since servers only get new rules with one.
+
 ## Adding or changing a skill
 
 A skill is a folder in `.claude/skills/` with a `SKILL.md`: front matter with `name` and a
@@ -68,7 +85,5 @@ The rest of `.claude/` (local settings, `launch.json`) stays out of git; only `.
 
 Ideas for later skills:
 
-- **patch-update**: run `update-rules` after a game patch, check new specs in `tools/simc/classes.ts`,
-  review the changes in `src/compare/rules/data`, and check Compare verdicts on a stored log.
 - **write-spec**: write or extend a `docs/spec` section by the rules in `docs/spec/README.md`, with
   numbers checked against a log.

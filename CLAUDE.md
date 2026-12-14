@@ -17,7 +17,7 @@ project skills.
 | Type check | `npm run typecheck` |
 | Type check and production build | `npm run build` |
 | Hosting server bundle, then run it on 8080 | `npm run build:server`, `npm start` |
-| Rebuild the Compare rules after a game patch | `npm run update-rules` |
+| Rebuild the Compare rules after a game patch | `npm run update-rules` (the `patch-update` skill has the whole routine) |
 | Find spell / NPC IDs in a log | `node .claude/skills/find-log-ids/scripts/find-log-ids.mjs <code> [words]` |
 
 Before saying a change works, run `npm run typecheck`, `npm test` and `npm run build`; CI
