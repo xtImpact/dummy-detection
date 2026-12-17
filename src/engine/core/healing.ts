@@ -4,6 +4,7 @@ import type { Attempt, Encounter } from '../../contracts/encounter'
 import type { Emergency, EmergencyReaction, HealingData, TankHitReaction, TankHitRecord } from '../../contracts/report'
 import type { WclEvent } from '../../contracts/wcl'
 import { emergencyButtons, healerSpellOfId } from '../catalog'
+import { eventsBetween } from './timeline'
 
 const LOW_PCT = 35
 
@@ -138,7 +139,7 @@ export function runHealing(encounter: Encounter): HealingData {
       const T = hit.timestamp
       if (attempt.isTank(victim)) continue
       const concurrent = new Set<number>()
-      for (const o of low) if (Math.abs(o.timestamp - T) <= 2000) concurrent.add(o.targetID!)
+      for (const o of eventsBetween(low, T - 2000, T + 2000)) concurrent.add(o.targetID!)
       const last = lastEmergency.get(victim)
       if (concurrent.size > 3 || (last !== undefined && T - last < 4000)) continue
       lastEmergency.set(victim, T)
@@ -192,8 +193,8 @@ function tankHitRecord(
   healsOn: (healer: number, target: number) => Heal[],
 ): TankHitRecord[] {
   let lowest: number | null = null
-  for (const e of [...attempt.events, ...attempt.lowHealthHits]) {
-    if (e.type !== 'damage' || e.targetID !== w.tank || e.timestamp < w.start || e.timestamp > w.end) continue
+  for (const e of [...eventsBetween(attempt.events, w.start, w.end), ...eventsBetween(attempt.lowHealthHits, w.start, w.end)]) {
+    if (e.type !== 'damage' || e.targetID !== w.tank) continue
     const pct = attempt.healthPct(e)
     if (pct !== null && (lowest === null || pct < lowest)) lowest = pct
   }

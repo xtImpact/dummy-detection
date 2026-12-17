@@ -149,7 +149,7 @@ function stoneVenomFails(encounter: Encounter, attempt: Attempt): StoneVenomFail
         stacks: current,
         deathT: null,
         killingAbilityId: null,
-        readyDefensives: [...ready.defensives].sort(),
+        readyDefensives: ready.defensives, // already in plain order
         potionReady: ready.potion,
         healthstoneReady: ready.healthstone,
         anyReady: ready.defensives.length > 0 || ready.potion || ready.healthstone,

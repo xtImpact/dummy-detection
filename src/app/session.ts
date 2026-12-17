@@ -81,6 +81,8 @@ export class Session {
   }
   private readonly listeners = new Set<() => void>()
   private listPromise: Promise<void> | null = null
+  /** a reload was asked while one ran: its answer may predate what changed, so load once more */
+  private listAgain = false
   private readonly opening = new Map<string, Promise<void>>()
   private timer: unknown = null
   private tick: Promise<void> | null = null
@@ -124,16 +126,26 @@ export class Session {
   // ---------------------------------------------------------------- stored list
 
   loadList(): Promise<void> {
-    if (this.listPromise) return this.listPromise
+    if (this.listPromise) {
+      this.listAgain = true
+      return this.listPromise
+    }
     this.update({ listLoading: true })
-    this.listPromise = this.deps.api
-      .listLogs()
-      .then((answer) => this.update({ list: answer.logs, listError: null }))
-      .catch((error) => this.update({ listError: `Could not load the stored logs: ${messageOf(error)}` }))
-      .finally(() => {
-        this.listPromise = null
-        this.update({ listLoading: false })
-      })
+    const load = async () => {
+      do {
+        this.listAgain = false
+        try {
+          const answer = await this.deps.api.listLogs()
+          this.update({ list: answer.logs, listError: null })
+        } catch (error) {
+          this.update({ listError: `Could not load the stored logs: ${messageOf(error)}` })
+        }
+      } while (this.listAgain)
+      // in the same step as the last check, so a reload asked from now on starts a new load
+      this.listPromise = null
+      this.update({ listLoading: false })
+    }
+    this.listPromise = load()
     return this.listPromise
   }
 
@@ -469,18 +481,23 @@ export class Session {
     if (!followed || followed.refreshing) return
     const code = followed.code
     this.update({ followed: { ...followed, refreshing: true } })
+    // deleted or no longer followed meanwhile: leave it gone, not downloaded again, and the timer off
+    const stillFollowed = () => this.state.followed?.code === code && !this.state.deleted.includes(code)
     try {
       if (this.tick) await this.tick
+      if (!stillFollowed()) return
       const status = await this.deps.api.status(code)
+      if (!stillFollowed()) return
       this.lastVersion = status.version
-      if (this.state.followed?.code === code) this.update({ followed: { ...this.state.followed, status } })
+      this.update({ followed: { ...this.state.followed!, status } })
       const report = await this.deps.api.report(code, 'refresh')
+      if (!stillFollowed()) return
       this.setView(code, { report, status, error: null })
       if (status.live) this.startPolling()
       else this.stopPolling()
       void this.loadList()
     } catch (error) {
-      this.setView(code, { error: `Could not check for new pulls: ${messageOf(error)}` })
+      if (this.state.views[code]) this.setView(code, { error: `Could not check for new pulls: ${messageOf(error)}` })
     } finally {
       if (this.state.followed?.code === code) this.update({ followed: { ...this.state.followed, refreshing: false } })
     }

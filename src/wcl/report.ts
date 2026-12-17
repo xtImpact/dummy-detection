@@ -187,15 +187,15 @@ export function createReportClient(transport: WclTransport, code: string, store?
 
     const answers = new Map<string, unknown>()
     const toAsk: { key: string; request: StoredRequest }[] = []
-    const seen = new Set<string>()
-    for (let i = 0; i < keys.length; i++) {
-      const key = keys[i]
-      if (seen.has(key)) continue
-      seen.add(key)
-      const kept = store ? await store.get(key, stored[i]) : undefined
-      if (kept !== undefined) answers.set(key, kept)
-      else toAsk.push({ key, request: stored[i] })
-    }
+    // the first request of each key; stored answers are read in parallel, then taken in request order
+    const firstOf = new Map<string, number>()
+    keys.forEach((key, i) => firstOf.has(key) || firstOf.set(key, i))
+    const unique = [...firstOf.values()]
+    const kept = await Promise.all(unique.map((i) => (store ? store.get(keys[i], stored[i]) : undefined)))
+    unique.forEach((i, n) => {
+      if (kept[n] !== undefined) answers.set(keys[i], kept[n])
+      else toAsk.push({ key: keys[i], request: stored[i] })
+    })
 
     const groups = [
       ...toAsk.filter((item) => item.request.field.kind === 'report').map((item) => [item]),

@@ -20,7 +20,8 @@ describe('raid cooldown casts', () => {
         { id: 1, start: 0, end: 100_000 },
         { id: 2, start: 200_000, end: 300_000 },
       ],
-      streams: { deaths: [ev('death', 250_000, 2, { targetID: 2 })] },
+      // Bravo dies 50 s into pull 2 and is back (a cast) 20 s later
+      streams: { deaths: [ev('death', 250_000, 2, { targetID: 2 })], bossRequested: [ev('cast', 270_000, 2, { sourceID: 2 })] },
     }),
     testBoss(),
   )
@@ -59,7 +60,7 @@ describe('raid cooldown casts', () => {
         casts: [{ player: 2, spellId: AMZ, t: 10_000 }, { player: 1, spellId: TRANQ, t: 30_000 }],
       },
       {
-        pull: 2, t: 0, deathsBefore: 0, deaths: [{ player: 2, t: 50_000 }],
+        pull: 2, t: 0, deathsBefore: 0, deaths: [{ player: 2, t: 50_000, back: 70_000 }],
         casts: [{ player: 2, spellId: AMZ, t: 5000 }],
       },
     ])

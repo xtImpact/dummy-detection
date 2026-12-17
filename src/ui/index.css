@@ -93,7 +93,7 @@
   }
   .dd-table[data-sticky='true'] th {
     position: sticky;
-    top: var(--dd-sticky-top, 0px);
+    top: 0;
     z-index: 2;
   }
   .dd-table td.dd-detail {

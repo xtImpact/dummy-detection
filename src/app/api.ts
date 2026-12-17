@@ -4,6 +4,7 @@
  */
 import {
   API,
+  REPORT_CODE_PATTERN,
   type ApiError,
   type LogDeleteResponse,
   type LogPatch,
@@ -86,5 +87,5 @@ export function parseReportCode(input: string): string | null {
   const text = input.trim()
   const inLink = /reports\/([A-Za-z0-9]{10,24})/.exec(text)
   const candidate = inLink ? inLink[1] : text
-  return /^[A-Za-z0-9]{10,24}$/.test(candidate) ? candidate : null
+  return REPORT_CODE_PATTERN.test(candidate) ? candidate : null
 }

@@ -5,7 +5,7 @@ import { useReports, useScope } from '../../../app/context'
 import { addDamageLink, replayLink } from '../../../app/links'
 import { MomentLine } from '../../../app/pieces'
 import { Count, playerColumn, pullsText } from '../../../panels'
-import { Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, Segmented, formatDamage, type Column, type Tone } from '../../../ui'
+import { Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, Segmented, formatDamage, formatPercent, formatSeconds, type Column, type Tone } from '../../../ui'
 import { PHASE, PHASES } from '../definition'
 import {
   eggPhaseSummary,
@@ -21,7 +21,6 @@ import {
 } from './eggDamageSelect'
 
 const phaseLabel = (key: string) => PHASES.find((phase) => phase.key === key)?.label ?? key
-const aliveText = (ms: number | null) => (ms === null ? '–' : `${(ms / 1000).toFixed(1)} s`)
 
 function hitTone(entry: EggPullEntry): Tone {
   if (entry.hit === 0) return 'bad'
@@ -52,7 +51,7 @@ function PlayerTable(props: { rows: EggPlayerRow[]; night: boolean }) {
   const columns: Column<EggPlayerRow>[] = [
     playerColumn(),
     { key: 'hit', header: 'Eggs hit', align: 'right', sortValue: (row) => row.eggsHit, render: (row) => <Count value={row.eggsHit} /> },
-    { key: 'of', header: 'Of eggs', align: 'right', sortValue: (row) => row.ofEggs, render: (row) => `${row.ofEggs}%` },
+    { key: 'of', header: 'Of eggs', align: 'right', sortValue: (row) => row.ofEggs, render: (row) => formatPercent(row.ofEggs, 0) },
     { key: 'damage', header: 'Damage', align: 'right', sortValue: (row) => row.damage, render: (row) => formatDamage(row.damage) },
     { key: 'perPull', header: 'Per pull', align: 'right', sortValue: (row) => row.averagePerPull, render: (row) => formatDamage(row.averagePerPull) },
   ]
@@ -111,12 +110,12 @@ export function EggDamagePanel() {
     <div className="flex flex-col gap-3">
       <KpiGrid>
         <Kpi label="Eggs" icon={Egg} value={tiles.eggs} sub={`in ${pullsText(tiles.pulls)}`} />
-        <Kpi label="Average time alive" icon={Clock} value={aliveText(tiles.averageAliveMs)} sub="first hit to last hit" />
+        <Kpi label="Average time alive" icon={Clock} value={formatSeconds(tiles.averageAliveMs)} sub="first hit to last hit" />
         {tiles.last && (
           <Kpi
             label="Last 3 of each wave"
             icon={Timer}
-            value={aliveText(tiles.last.averageAliveMs)}
+            value={formatSeconds(tiles.last.averageAliveMs)}
             sub={`average time alive of ${tiles.last.eggs} eggs`}
           />
         )}
@@ -131,7 +130,7 @@ export function EggDamagePanel() {
                 <span className="w-24 font-medium text-ink">{phaseLabel(line.phase)}</span>
                 <span className="text-ink-muted">{line.eggs} eggs</span>
                 <span className="text-ink-muted">{pullsText(line.pulls)}</span>
-                <span className="text-ink-muted">alive {aliveText(line.averageAliveMs)} on average</span>
+                <span className="text-ink-muted">alive {formatSeconds(line.averageAliveMs)} on average</span>
                 <span className="ml-auto tabular-nums text-ink">{formatDamage(line.damage)}</span>
               </div>
             ))}

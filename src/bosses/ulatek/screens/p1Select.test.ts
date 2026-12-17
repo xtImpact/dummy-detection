@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fixtureReport } from '../../../../fixtures/index'
 import type { Report } from '../../../contracts/report'
 import { DEFAULT_SCOPE, type Scope } from '../../../contracts/scope'
+import { type FromNight } from '../../../panels'
 import type { EggFail } from '../engine/eggCarriers'
 import type { SoakRecord } from '../engine/soaks'
 import type { UntankedCast } from '../engine/tankDuty'
@@ -10,7 +11,7 @@ import {
   eggFailsOfPull,
   selectEggFails,
 } from './eggFailsSelect'
-import { intPercent, oneDecimalPercent, roundBuckets, roundOf, shortDuration, type Item } from './p1Select'
+import { intPercent, oneDecimalPercent, roundBuckets, roundOf } from './p1Select'
 import { nameSpellings, noteGroupOf, parseGroupsNote, rejudgeWithNote } from './soaksNote'
 import { expectedGroupLabel, selectP1Soaks, selectShatteringSoaks } from './soaksSelect'
 import { isUncertain, selectTankFails, tankFailsOfPull } from './tankFailsSelect'
@@ -42,17 +43,11 @@ describe('number helpers', () => {
   it('round of a time, matching the buckets', () => {
     expect([0, 74_999, 75_000, 139_999, 140_000, 900_000].map(roundOf)).toEqual([0, 0, 1, 1, 2, 2])
   })
-
-  it('short durations', () => {
-    expect(shortDuration(59_940)).toBe('59.9 s')
-    expect(shortDuration(125_000)).toBe('2m 05s')
-    expect(shortDuration(179_600)).toBe('3m 00s')
-  })
 })
 
 // ---------------------------------------------------------------- eggs
 
-const fail = (pull: number, t: number, player: number, over: Partial<EggFail> = {}): Item<EggFail> => ({
+const fail = (pull: number, t: number, player: number, over: Partial<EggFail> = {}): FromNight<EggFail> => ({
   report: fixtureReport,
   record: {
     pull, t, deathsBefore: 0, player, kind: 'collision', damage: 1, overkill: 0, lethal: false, gapToRemovalMs: 0,
@@ -241,7 +236,7 @@ describe('groups note', () => {
   })
 
   it('judges the Shattering soaks again: order fit, doubles, missed and dead of the expected group', () => {
-    const base = (soak: number, t: number, correct: number[], absentAlive: number[], absentDead: number[] = []): Item<SoakRecord> => ({
+    const base = (soak: number, t: number, correct: number[], absentAlive: number[], absentDead: number[] = []): FromNight<SoakRecord> => ({
       report: fixtureReport,
       record: {
         pull: 3, t, deathsBefore: 0, phase: 'intermission', soak, round: 1, expectedGroup: 1, confidence: 'provisional',

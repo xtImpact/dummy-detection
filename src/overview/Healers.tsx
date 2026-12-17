@@ -8,8 +8,8 @@ import { useReports, useScope } from '../app/context'
 import { playerHitsLink, replayLink } from '../app/links'
 import { MomentLine, PlayerLabel, abilityLabel, deathLimitText } from '../app/pieces'
 import { useStoredSetting } from '../app/settings'
-import { Button, Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, PlayerName, Segmented, cx, toneText, type Column, type Tone } from '../ui'
-import { countText, formatSeconds } from './common'
+import { Button, Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, PlayerName, Segmented, cx, formatPercent, formatSeconds, toneText, type Column, type Tone } from '../ui'
+import { countText } from './common'
 import {
   CAST_RANGE,
   DEFAULT_LIMITS,
@@ -194,7 +194,7 @@ function EmergencyPart({ view, limits, limitText }: { view: ReturnType<typeof se
         row.averageMs === null ? (
           <Cell first="–" dim />
         ) : (
-          <Cell first={formatSeconds(row.averageMs)} tone={reactionTone(row.averageMs)} second={`median ${formatSeconds(row.medianMs)}`} />
+          <Cell first={formatSeconds(row.averageMs, 2)} tone={reactionTone(row.averageMs)} second={`median ${formatSeconds(row.medianMs, 2)}`} />
         ),
       sortValue: (row) => row.averageMs,
       sortFirst: 'asc',
@@ -255,9 +255,9 @@ function EmergencyPart({ view, limits, limitText }: { view: ReturnType<typeof se
         <Kpi
           label="Time to first heal"
           icon={Timer}
-          value={formatSeconds(view.fastestAverageMs)}
+          value={formatSeconds(view.fastestAverageMs, 2)}
           tone={view.fastestAverageMs === null ? 'neutral' : view.fastestAverageMs <= 1200 ? 'good' : 'warn'}
-          sub={`median ${formatSeconds(view.fastestMedianMs)}`}
+          sub={`median ${formatSeconds(view.fastestMedianMs, 2)}`}
         />
         <Kpi
           label="Instant used when ready"
@@ -332,21 +332,21 @@ function EmergencyLineView({ line, night }: { line: EmergencyLine; night: boolea
     >
       <PlayerLabel report={report} id={record.victim} />
       <Pill size="sm" tone="warn">
-        {record.healthPct.toFixed(1)}% · {abilityLabel(report, record.abilityId)}
+        {formatPercent(record.healthPct)} · {abilityLabel(report, record.abilityId)}
       </Pill>
       {record.died && (
         <Pill size="sm" tone="bad" icon={Skull}>
-          Died{record.timeToDeathMs !== null ? ` after ${formatSeconds(record.timeToDeathMs)}` : ''}
+          Died{record.timeToDeathMs !== null ? ` after ${formatSeconds(record.timeToDeathMs, 2)}` : ''}
         </Pill>
       )}
       {reaction.status === 'instant' ? (
         <Pill size="sm" tone="good">
-          Instant {formatSeconds(reaction.reactionMs)} · {reaction.spell}
+          Instant {formatSeconds(reaction.reactionMs, 2)} · {reaction.spell}
         </Pill>
       ) : reaction.status === 'cast' ? (
         <>
           <Pill size="sm" tone="info">
-            Cast {formatSeconds(reaction.reactionMs)} · {reaction.spell}
+            Cast {formatSeconds(reaction.reactionMs, 2)} · {reaction.spell}
           </Pill>
           {judged.instantReady && (
             <Pill size="sm" tone="warn">
@@ -356,7 +356,7 @@ function EmergencyLineView({ line, night }: { line: EmergencyLine; night: boolea
         </>
       ) : reaction.coveredByOther ? (
         <Pill size="sm" tone="neutral">
-          Covered by {fastestName ?? 'another healer'} in {formatSeconds(record.fastestMs)}
+          Covered by {fastestName ?? 'another healer'} in {formatSeconds(record.fastestMs, 2)}
         </Pill>
       ) : judged.tooShort ? (
         <Pill size="sm" tone="neutral">
@@ -406,7 +406,7 @@ function TankHitPart({ view, label, limitText }: { view: ReturnType<typeof selec
         row.averageMs === null ? (
           <Cell first="–" dim />
         ) : (
-          <Cell first={formatSeconds(row.averageMs)} tone={reactionTone(row.averageMs)} second={`median ${formatSeconds(row.medianMs)}`} />
+          <Cell first={formatSeconds(row.averageMs, 2)} tone={reactionTone(row.averageMs)} second={`median ${formatSeconds(row.medianMs, 2)}`} />
         ),
       sortValue: (row) => row.averageMs,
       sortFirst: 'asc',
@@ -447,7 +447,7 @@ function TankHitPart({ view, label, limitText }: { view: ReturnType<typeof selec
         <Kpi
           label="Time to first tank heal"
           icon={Timer}
-          value={formatSeconds(view.fastestAverageMs)}
+          value={formatSeconds(view.fastestAverageMs, 2)}
           tone={view.fastestAverageMs === null ? 'neutral' : view.fastestAverageMs <= 1200 ? 'good' : 'warn'}
           sub="average of the fastest healer per window"
         />
@@ -520,7 +520,7 @@ function TankHitLineView({ line, night }: { line: TankHitLine; night: boolean })
       </Pill>
       {record.lowestHealthPct !== null && (
         <Pill size="sm" tone={low ? 'bad' : 'warn'}>
-          lowest {record.lowestHealthPct.toFixed(1)}%
+          lowest {formatPercent(record.lowestHealthPct)}
         </Pill>
       )}
       {record.tankDied && (
@@ -530,7 +530,7 @@ function TankHitLineView({ line, night }: { line: TankHitLine; night: boolean })
       )}
       {reaction.healed ? (
         <Pill size="sm" tone={reaction.external ? 'info' : 'good'}>
-          {formatSeconds(reaction.reactionMs)} · {reaction.heals} {reaction.heals === 1 ? 'heal' : 'heals'}
+          {formatSeconds(reaction.reactionMs, 2)} · {reaction.heals} {reaction.heals === 1 ? 'heal' : 'heals'}
           {reaction.spells.length > 0 ? ` · ${reaction.spells.join(', ')}` : ''}
         </Pill>
       ) : (

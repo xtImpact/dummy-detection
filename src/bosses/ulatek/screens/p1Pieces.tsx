@@ -1,14 +1,11 @@
 /** Small presentational pieces shared by the P1 and Shattering panels. */
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { Button, Card, InlineBar, PlayerName, cx, toneText, type Tone } from '../../../ui'
+import { Button, Card, InlineBar, PlayerName, cx, type Tone } from '../../../ui'
 import type { RoundBucket } from './p1Select'
 
-/** A table count: `N×` in the column's tone above 0, a dim 0 otherwise (screens 1.3). */
-export function Count(props: { value: number; tone?: Tone }) {
-  if (props.value <= 0) return <span className="text-ink-faint">0</span>
-  return <span className={cx('font-medium', toneText[props.tone ?? 'neutral'])}>{props.value}×</span>
-}
+/** A table count (screens 1.3), the one the generic panels use. */
+export { Count } from '../../../panels'
 
 /** Tone that is good at 0 and `other` above. */
 export const goodWhenZero = (value: number, other: Tone): Tone => (value > 0 ? other : 'good')

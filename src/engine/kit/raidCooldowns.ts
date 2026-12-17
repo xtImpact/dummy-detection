@@ -67,8 +67,8 @@ export const RAID_COOLDOWN_IDS: readonly number[] = RAID_COOLDOWNS.map((c) => c.
 export interface CooldownPull extends Moment {
   /** casts of RAID_COOLDOWNS by players, in time order; t = ms since the pull start */
   casts: { player: number; spellId: number; t: number }[]
-  /** the pull's player deaths, in time order; t = ms since the pull start */
-  deaths: { player: number; t: number }[]
+  /** the pull's player deaths, in time order; t and back (the first sign of life after it, null = none) in ms since the pull start */
+  deaths: { player: number; t: number; back: number | null }[]
 }
 
 export function raidCooldownsMechanic(id: string): MechanicModule<CooldownPull[], WclEvent[][]> {
@@ -101,7 +101,10 @@ export function raidCooldownsMechanic(id: string): MechanicModule<CooldownPull[]
         return {
           ...attempt.moment(attempt.start),
           casts,
-          deaths: attempt.deaths.map((d) => ({ player: d.player, t: d.time - attempt.start })),
+          deaths: attempt.deaths.map((d) => {
+            const back = attempt.aliveAgainAt(d.player, d.time)
+            return { player: d.player, t: d.time - attempt.start, back: back === null ? null : back - attempt.start }
+          }),
         }
       })
     },

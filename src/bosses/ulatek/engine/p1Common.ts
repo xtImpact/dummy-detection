@@ -37,21 +37,6 @@ export function eventsByTarget(encounter: Encounter, attempt: Attempt): Map<numb
   return byTarget
 }
 
-/** Events of a time-sorted list with |time − at| ≤ within. */
-export function eventsNear(sorted: readonly WclEvent[] | undefined, at: number, within: number): WclEvent[] {
-  if (!sorted) return []
-  let lo = 0
-  let hi = sorted.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (sorted[mid].timestamp < at - within) lo = mid + 1
-    else hi = mid
-  }
-  const near: WclEvent[] = []
-  for (let i = lo; i < sorted.length && sorted[i].timestamp <= at + within; i++) near.push(sorted[i])
-  return near
-}
-
 /** Players present per the fight's friendly-player list; every candidate when WCL sent none. */
 export function presentByFriendlyList(attempt: Attempt, candidates: readonly number[]): number[] {
   const list = attempt.friendlyPlayers

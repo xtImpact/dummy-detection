@@ -3,14 +3,15 @@ import { useState, type ReactNode } from 'react'
 import { CircleCheck, Layers, NotebookPen, RotateCcw, TriangleAlert, Users, UserX } from 'lucide-react'
 import { useReports, useScope } from '../../../app/context'
 import { auraLink, replayLink } from '../../../app/links'
-import { MomentLine } from '../../../app/pieces'
+import { MomentLine, playerName } from '../../../app/pieces'
 import { useStoredSetting } from '../../../app/settings'
 import { Button, Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, Switch, cx, toneEdge, type Column, type Tone } from '../../../ui'
 import type { Report } from '../../../contracts/report'
+import { type FromNight } from '../../../panels'
 import { SPELL } from '../definition'
 import type { SoakRecord } from '../engine/soaks'
 import { Count, NameChip, goodWhenZero } from './p1Pieces'
-import { classIn, classOfName, deathLimitText, itemKey, nameIn, type Item } from './p1Select'
+import { classIn, classOfName, deathLimitText, itemKey } from './p1Select'
 import { assignedGroupsNote } from './assignmentsCheck'
 import { useAssignments } from './assignmentsPanel'
 import { groupsAsNote, isNoteActive, parseGroupsNote } from './soaksNote'
@@ -336,10 +337,10 @@ function GroupTable(props: { group: SoakGroup | null; rows: SoakPlayerRow[]; res
 
 const rateTextClass = (rate: number) => (rate >= 100 ? 'text-good' : rate >= 80 ? 'text-warn' : 'text-bad')
 
-function SoakCard(props: { item: Item<SoakRecord>; night: boolean }) {
+function SoakCard(props: { item: FromNight<SoakRecord>; night: boolean }) {
   const { report, record } = props.item
   const chips = (ids: number[]) =>
-    ids.map((id) => <NameChip key={id} name={nameIn(report, id)} playerClass={classIn(report, id)} />)
+    ids.map((id) => <NameChip key={id} name={playerName(report, id)} playerClass={classIn(report, id)} />)
   return (
     <div className={cx('space-y-1.5 rounded-md border-l-2 pl-2', record.clean ? 'border-transparent' : toneEdge.bad)}>
       <MomentLine
@@ -367,7 +368,7 @@ function SoakCard(props: { item: Item<SoakRecord>; night: boolean }) {
         <Line label="Wrong" tone="warn">
           {record.wrong.map((w) => (
             <span key={w.player} className={cx('inline-flex items-center gap-1', w.double && 'text-bad')}>
-              <NameChip name={nameIn(report, w.player)} playerClass={classIn(report, w.player)} />
+              <NameChip name={playerName(report, w.player)} playerClass={classIn(report, w.player)} />
               {w.double && <span className="text-xs">double</span>}
             </span>
           ))}

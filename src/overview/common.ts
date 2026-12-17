@@ -4,7 +4,7 @@
 import type { Moment, Report } from '../contracts/report'
 import type { Scope } from '../contracts/scope'
 import { playerOf } from '../app/pieces'
-import { phaseOfMoment, recordsInScope } from '../app/scope'
+import { phaseAt, recordsInScope } from '../app/scope'
 
 /** A record together with the report (night) it came from. */
 export interface InReport<R> {
@@ -23,8 +23,10 @@ export function scopedRecords<R extends Moment>(
 ): InReport<R>[] {
   const out: InReport<R>[] = []
   for (const report of reports) {
+    // records in scope all have a known pull
+    const pulls = scope.phase === null ? null : new Map(report.pulls.map((pull) => [pull.n, pull]))
     for (const record of recordsInScope(report, pick(report), scope)) {
-      if (scope.phase !== null && phaseOfMoment(report, record) !== scope.phase) continue
+      if (pulls && phaseAt(pulls.get(record.pull)!, record.t) !== scope.phase) continue
       out.push({ report, record })
     }
   }
@@ -48,11 +50,6 @@ export function median(values: readonly number[]): number | null {
   const sorted = [...values].sort((a, b) => a - b)
   const middle = Math.floor(sorted.length / 2)
   return sorted.length % 2 === 1 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2)
-}
-
-/** Seconds with two decimals ("1.25 s"); a dash for none. */
-export function formatSeconds(ms: number | null | undefined): string {
-  return ms === null || ms === undefined || !Number.isFinite(ms) ? '–' : `${(ms / 1000).toFixed(2)} s`
 }
 
 /** "3×" for counts above 0, "0" otherwise (the caller dims it). */

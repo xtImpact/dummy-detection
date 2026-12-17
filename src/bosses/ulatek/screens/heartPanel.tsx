@@ -18,6 +18,7 @@ import {
   cx,
   formatDamage,
   formatPercent,
+  formatSeconds,
   toneText,
   type Column,
 } from '../../../ui'
@@ -44,7 +45,6 @@ const TILE_GOOD_DELAY_MS = 1200
 const OTHER_WARN_ABOVE = 1_000_000
 
 const phaseShort = (key: string) => PHASES.find((phase) => phase.key === key)?.short ?? key
-const seconds = (ms: number, decimals = 1) => `${(ms / 1000).toFixed(decimals)} s`
 
 function windowLabel(window: HeartWindow) {
   return `pull ${window.pull} · heart #${window.window}`
@@ -54,7 +54,7 @@ function DeathPill(props: { row: HeartPlayer; window: HeartWindow }) {
   if (props.row.diedAfterMs === null) return null
   return (
     <Pill size="sm" tone="bad">
-      died at +{seconds(props.row.diedAfterMs)} ({deathSharePct(props.row.diedAfterMs, props.window.durationMs)}% of the
+      died at +{formatSeconds(props.row.diedAfterMs)} ({deathSharePct(props.row.diedAfterMs, props.window.durationMs)}% of the
       window)
     </Pill>
   )
@@ -271,7 +271,7 @@ function WindowList(props: { windows: WindowInScope[]; night: boolean }) {
               />
               <div className="min-w-0 flex-1">
               <MomentLine report={report} moment={window} label={windowLabel(window)} night={props.night} {...windowLinks(item)}>
-                <span className="text-ink-muted">{seconds(window.durationMs)}</span>
+                <span className="text-ink-muted">{formatSeconds(window.durationMs)}</span>
                 <Pill size="sm" tone="info">
                   {phaseShort(window.phase)}
                 </Pill>

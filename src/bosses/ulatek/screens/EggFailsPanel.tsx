@@ -3,12 +3,13 @@ import { useState, type ReactNode } from 'react'
 import { ArrowRight, Egg, Info, Skull, Users, Waves } from 'lucide-react'
 import { useReports, useScope } from '../../../app/context'
 import { playerHitsLink, replayLink } from '../../../app/links'
-import { MomentLine } from '../../../app/pieces'
+import { MomentLine, playerName } from '../../../app/pieces'
 import { Card, DataTable, EmptyState, Kpi, KpiGrid, Pill, Segmented, Tooltip, formatDamage, type Column } from '../../../ui'
+import { type FromNight } from '../../../panels'
 import type { EggFail } from '../engine/eggCarriers'
 import { selectEggFails, type CollisionIncident, type FailFilter, type FailPlayerRow } from './eggFailsSelect'
 import { Count, Drill, NameChip, RoundBars, RoundFilterCard, goodWhenZero } from './p1Pieces'
-import { EGG_ROUNDS, classIn, classOfName, deathLimitText, itemKey, nameIn, type Item } from './p1Select'
+import { EGG_ROUNDS, classIn, classOfName, deathLimitText, itemKey } from './p1Select'
 
 const WAVE_RULE = 'A wave fail is Noxious Shell removed up to 50 ms around a Caustic Waves hit.'
 const COLLISION_RULE =
@@ -219,7 +220,7 @@ function PlayerTable(props: { rows: FailPlayerRow[]; wavesOnly: boolean; night: 
   )
 }
 
-function FailLine(props: { item: Item<EggFail>; night: boolean }) {
+function FailLine(props: { item: FromNight<EggFail>; night: boolean }) {
   const { report, record } = props.item
   return (
     <MomentLine
@@ -233,7 +234,7 @@ function FailLine(props: { item: Item<EggFail>; night: boolean }) {
         <Pill size="sm" tone="bad" icon={Users}>
           with{' '}
           {record.partners.map((p) => (
-            <NameChip key={p} name={nameIn(report, p)} playerClass={classIn(report, p)} />
+            <NameChip key={p} name={playerName(report, p)} playerClass={classIn(report, p)} />
           ))}
           {record.collisionGapMs !== null && <span className="text-ink-muted"> · {record.collisionGapMs} ms</span>}
         </Pill>
@@ -253,10 +254,10 @@ function FailLine(props: { item: Item<EggFail>; night: boolean }) {
   )
 }
 
-function StandingPills(props: { report: Item<unknown>['report']; regular: boolean; allAlive: boolean | null; dead: number[] }) {
+function StandingPills(props: { report: FromNight<unknown>['report']; regular: boolean; allAlive: boolean | null; dead: number[] }) {
   if (props.regular || props.allAlive === null) return null
   if (props.allAlive) return <Pill size="sm" tone="bad">every regular was alive</Pill>
-  const names = props.dead.map((id) => nameIn(props.report, id))
+  const names = props.dead.map((id) => playerName(props.report, id))
   return (
     <Pill size="sm" tone="info">
       backup for {names.length > 0 ? names.join(', ') : 'a regular'}

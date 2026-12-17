@@ -7,11 +7,10 @@ import type { Report } from '../contracts/report'
 import type { InterruptRecord, InterruptSide } from '../engine/kit'
 import { compareNames, flatten, playerKey, type FromNight, type NightRecords, type PlayerRef } from './records'
 
-/** The tank's name, else "Warden n", else the whole raid. */
-export function sideLabel(report: Report, side: InterruptSide | null | undefined): string {
-  if (!side) return 'unknown'
+/** The tank's name, else the enemy the side is around ("Warden 2", the boss's word), else the whole raid. */
+export function sideLabel(report: Report, side: InterruptSide, sideNoun = 'Add'): string {
   if (side.tank !== null) return playerName(report, side.tank)
-  if (side.instance !== null) return `Warden ${side.instance}`
+  if (side.instance !== null) return `${sideNoun} ${side.instance}`
   return 'Raid'
 }
 
@@ -43,18 +42,18 @@ export interface KickSummary {
   kickList: FromNight<InterruptRecord>[]
 }
 
-export function selectKicks(nights: readonly NightRecords<InterruptRecord>[]): KickSummary {
+export function selectKicks(nights: readonly NightRecords<InterruptRecord>[], sideNoun?: string): KickSummary {
   const all = flatten(nights)
   const sides = new Map<string, KickSideSummary & { chances: Map<string, KickChances & { pullSet: Set<number> }> }>()
 
   const sideOf = (report: Report, record: InterruptRecord) => {
-    const label = sideLabel(report, record.side) || 'unknown'
+    const label = sideLabel(report, record.side, sideNoun)
     let side = sides.get(label)
     if (!side) {
       side = { label, tank: null, kicks: 0, wentOff: 0, players: [], chances: new Map() }
       sides.set(label, side)
     }
-    if (!side.tank && record.side?.tank != null) side.tank = { key: playerKey(report, record.side.tank), report, player: record.side.tank }
+    if (!side.tank && record.side.tank !== null) side.tank = { key: playerKey(report, record.side.tank), report, player: record.side.tank }
     return side
   }
   const chance = (side: ReturnType<typeof sideOf>, report: Report, player: number, pull: number) => {

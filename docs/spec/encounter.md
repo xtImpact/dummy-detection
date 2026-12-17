@@ -431,7 +431,7 @@ A hit is lethal if its `overkill` is above 0, or its target died between (hit ti
 
 A player is **dead at `T`** if they have a death strictly before `T`, and, taking the latest such death `D`, there is no sign of life with `D + 1000 < sign ≤ T`. (Signs in the first second after a death are ignored, since they may belong to just before it.)
 
-**Time alive** of a player in `[from, to]`: its length minus the time spent dead in it, where each death `D` lasts from `D` until the first sign of life after `D + 1000` (to the end when there is none; a battle res shows as the next sign). Overlapping deaths count once.
+**Time alive** of a player in `[from, to]`: its length minus the time spent dead in it, where each death `D` lasts from `D` until the first sign of life after `D + 1000` (to the end when there is none; a battle res shows as the next sign). Overlapping deaths count once. **Alive again at** after a death `D`: that first sign of life after `D + 1000`, or none.
 
 ### 4.6 Phase at a time
 

@@ -191,6 +191,9 @@ describe('deaths and life', () => {
     expect(a.aliveMs(4, 31_000, 40_000)).toBe(0)
     expect(a.aliveMs(1, 0, 40_000)).toBe(40_000) // never died
     expect(a.aliveMs(4, 20_000, 20_000)).toBe(0)
+    // back at the battle res; never back after the second death
+    expect(a.aliveAgainAt(4, 10_000)).toBe(15_000)
+    expect(a.aliveAgainAt(4, 30_000)).toBeNull()
   })
 
   it('signs of life: casts in the healer stream and damage taken count, damage done does not', () => {

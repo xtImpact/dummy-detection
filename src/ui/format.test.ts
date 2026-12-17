@@ -5,6 +5,7 @@ import {
   formatDuration,
   formatInt,
   formatPercent,
+  formatSeconds,
   formatSignedSeconds,
 } from './format'
 
@@ -76,6 +77,17 @@ describe('formatPercent', () => {
   })
   it('returns a dash for missing values', () => {
     expect(formatPercent(undefined)).toBe(DASH)
+  })
+})
+
+describe('formatSeconds', () => {
+  it('seconds from ms with a space before the unit', () => {
+    expect(formatSeconds(1_234)).toBe('1.2 s')
+    expect(formatSeconds(570, 2)).toBe('0.57 s')
+    expect(formatSeconds(-800)).toBe('-0.8 s')
+  })
+  it('returns a dash for missing values', () => {
+    expect(formatSeconds(null)).toBe(DASH)
   })
 })
 
