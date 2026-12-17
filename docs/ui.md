@@ -158,13 +158,10 @@ On/off switch with label. `{ checked: boolean, onChange: (checked: boolean) => v
 | `rows` | `readonly Row[]` | – | |
 | `rowKey` | `(row: Row, index: number) => string \| number` | – | |
 | `defaultSort` | `{ key: string, dir: 'asc' \| 'desc' }` | – | initial sort; omitted = input order |
-| `onSortChange` | `(sort: SortState \| null) => void` | – | notified after header clicks |
 | `renderDetail` | `(row: Row) => ReactNode` | – | makes rows expandable; detail is drawn in a full-width row under it |
 | `canExpand` | `(row: Row) => boolean` | all | which rows get a chevron |
 | `rowTone` | `(row: Row) => Tone \| undefined` | – | tints a row (left edge + faint background) |
-| `onRowClick` | `(row: Row) => void` | – | when set (and no `renderDetail`), rows are clickable |
 | `stickyHeader` | `boolean` | `true` | header sticks to the nearest scrolling ancestor |
-| `stickyOffset` | `number` | `0` | px from the top where the header sticks |
 | `maxHeight` | `number \| string` | – | makes the table its own scroll box (header sticks inside it) |
 | `empty` | `ReactNode` | "Nothing to show" | shown in place of the body when `rows` is empty |
 | `dense` | `boolean` | `false` | tighter rows |

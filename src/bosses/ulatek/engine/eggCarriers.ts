@@ -8,7 +8,8 @@ import type { Attempt, Encounter } from '../../../contracts/encounter'
 import type { Moment } from '../../../contracts/report'
 import type { WclEvent } from '../../../contracts/wcl'
 import { MECHANIC, SPELL } from '../definition'
-import { eventsByTarget, eventsNear, isDamageOf, isDirectHit, presentByFriendlyList } from './p1Common'
+import { eventsBetween } from '../../../engine/core/timeline'
+import { eventsByTarget, isDamageOf, isDirectHit, presentByFriendlyList } from './p1Common'
 
 // ---------------------------------------------------------------- result types
 
@@ -181,7 +182,7 @@ export function findEggBreaks(encounter: Encounter, attempt: Attempt, byTarget =
   for (const removal of removals) {
     const player = removal.targetID!
     const at = removal.timestamp
-    const near = eventsNear(byTarget.get(player), at, NEAR_MS)
+    const near = eventsBetween(byTarget.get(player), at - NEAR_MS, at + NEAR_MS)
 
     const byCoils =
       coilCasts.some((cast) => Math.abs(cast - at) <= 5) ||

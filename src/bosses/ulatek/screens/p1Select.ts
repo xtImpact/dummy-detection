@@ -2,51 +2,34 @@
  * Pure helpers shared by the P1 and Shattering panels: records in scope across the open
  * reports, players by name across nights, round buckets, percentages. No React.
  */
-import type { Moment, Player, Report } from '../../../contracts/report'
+import type { Moment, Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
+import { playerOf } from '../../../app/pieces'
 import { limitsText, recordsInScope } from '../../../app/scope'
+import type { FromNight } from '../../../panels'
 import { VIPER_LIMIT } from './vipers'
-
-/** A record with the report it came from. */
-export interface Item<R> {
-  report: Report
-  record: R
-}
 
 /**
  * The records in scope of every open report, in the default order (screens 1.2): newest night
- * first (the order of `reports`), then pull, then `t`. `keepOrder` keeps the engine's order
- * inside a report instead (carrier records are ordered by round first).
+ * first (the order of `reports`), then pull, then `t`.
  */
 export function itemsInScope<R extends Moment>(
   reports: readonly Report[],
   scope: Scope,
   pick: (report: Report) => readonly R[] | undefined,
-  keepOrder = false,
-): Item<R>[] {
-  const items: Item<R>[] = []
+): FromNight<R>[] {
+  const items: FromNight<R>[] = []
   for (const report of reports) {
-    const records = recordsInScope(report, pick(report), scope)
-    if (!keepOrder) records.sort((a, b) => a.pull - b.pull || a.t - b.t)
+    const records = recordsInScope(report, pick(report), scope).sort((a, b) => a.pull - b.pull || a.t - b.t)
     for (const record of records) items.push({ report, record })
   }
   return items
 }
 
-export function playerIn(report: Report, id: number | null | undefined): Player | undefined {
-  return id === null || id === undefined ? undefined : report.roster.find((p) => p.id === id)
-}
-
-/** Players are matched across nights by name (rulings ulatek-p1 6). */
-export function nameIn(report: Report, id: number | null | undefined): string {
-  return playerIn(report, id)?.name ?? '?'
-}
-
+/** Class of a player id ('' when unknown). Players are matched across nights by name (rulings ulatek-p1 6). */
 export function classIn(report: Report, id: number | null | undefined): string {
-  return playerIn(report, id)?.class ?? ''
+  return playerOf(report, id)?.class ?? ''
 }
-
-export const compareNames = (a: string, b: string) => a.localeCompare(b)
 
 /** `round(part / whole × 100)`; `whenEmpty` when the whole is 0. */
 export function intPercent(part: number, whole: number, whenEmpty = 0): number {
@@ -94,7 +77,7 @@ export function deathLimitText(scope: Scope): string {
 }
 
 /** A stable key for a record of one report (drill-down rows, list keys). */
-export function itemKey(item: Item<Moment>, index: number): string {
+export function itemKey(item: FromNight<Moment>, index: number): string {
   return `${item.report.log.code}:${item.record.pull}:${item.record.t}:${index}`
 }
 
@@ -105,16 +88,4 @@ export function classOfName(reports: readonly Report[], name: string): string {
     if (player) return player.class
   }
   return ''
-}
-
-/** Short duration (screens 1.3): below 60 s seconds with one decimal, else `2m 05s`. */
-export function shortDuration(ms: number): string {
-  if (ms < 60_000) return `${(Math.round(ms / 100) / 10).toFixed(1)} s`
-  let minutes = Math.floor(ms / 60_000)
-  let seconds = Math.round((ms - minutes * 60_000) / 1000)
-  if (seconds === 60) {
-    minutes += 1
-    seconds = 0
-  }
-  return `${minutes}m ${String(seconds).padStart(2, '0')}s`
 }

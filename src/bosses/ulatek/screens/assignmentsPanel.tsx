@@ -8,6 +8,7 @@ import { ClipboardList, Egg, HeartPulse, RotateCcw, Split, TriangleAlert, Zap } 
 import { useReports, useScope } from '../../../app/context'
 import { MomentLine } from '../../../app/pieces'
 import { useStoredSetting } from '../../../app/settings'
+import { pullsText } from '../../../panels'
 import { Button, Card, DataTable, EmptyState, Note, Pill, formatSignedSeconds, type Column } from '../../../ui'
 import {
   COOLDOWN_ON_TIME_MS,
@@ -34,12 +35,10 @@ import {
   type Assignments,
 } from './assignmentsNote'
 import { Count, NameChip } from './p1Pieces'
-import { itemKey } from './p1Select'
+import { classOfName, itemKey } from './p1Select'
 import { noteRoster } from './soaksSelect'
 
 export const ASSIGNMENTS_KEY = 'assignments.note'
-
-const pullsText = (n: number) => `${n} ${n === 1 ? 'pull' : 'pulls'}`
 
 export interface StoredAssignments {
   text: string
@@ -181,7 +180,7 @@ function NoteCard(props: {
                 {line.when && <Pill size="sm">{line.when}</Pill>}
                 <span className="flex flex-wrap gap-1.5">
                   {line.players.map((name) => (
-                    <NameChip key={name} name={name} playerClass={classOf(reports, name)} />
+                    <NameChip key={name} name={name} playerClass={classOfName(reports, name)} />
                   ))}
                 </span>
               </div>
@@ -198,14 +197,6 @@ function NoteCard(props: {
       </div>
     </Card>
   )
-}
-
-function classOf(reports: ReturnType<typeof useReports>['reports'], name: string): string | undefined {
-  for (const report of reports) {
-    const player = report.roster.find((p) => p.name === name)
-    if (player) return player.class
-  }
-  return undefined
 }
 
 // ---------------------------------------------------------------- sides
@@ -403,7 +394,7 @@ function CooldownCard(props: { assignments: Assignments; reports: ReturnType<typ
   })
   const columns: Column<CooldownRow>[] = [
     { key: 'when', header: 'Planned', sortValue: (r) => r.plan.phase * 100_000 + r.plan.seconds, sortFirst: 'asc', render: (r) => <span className="font-mono tabular-nums">{planTimeText(r.plan)}</span> },
-    { key: 'player', header: 'Player', sortValue: (r) => r.plan.player, render: (r) => <NameChip name={r.plan.player} playerClass={r.playerClass || undefined} /> },
+    { key: 'player', header: 'Player', sortValue: (r) => r.plan.player, render: (r) => <NameChip name={r.plan.player} playerClass={r.playerClass} /> },
     { key: 'spell', header: 'Cooldown', sortValue: (r) => r.plan.name, render: (r) => <span className="text-ink">{r.plan.name}</span> },
     { key: 'pulls', header: 'Pulls', align: 'right', sortValue: (r) => r.uses.length, render: (r) => r.uses.length },
     count('onTime', 'good'),

@@ -30,7 +30,8 @@ const wentOff = (pull: number, t: number, side: InterruptSide, ready: number[], 
 describe('sideLabel', () => {
   it('names the tank, else the Warden, else the raid', () => {
     expect(sideLabel(sampleReport, tankSide)).toBe('Brakka')
-    expect(sideLabel(sampleReport, wardenSide)).toBe('Warden 2')
+    expect(sideLabel(sampleReport, wardenSide, 'Warden')).toBe('Warden 2')
+    expect(sideLabel(sampleReport, wardenSide)).toBe('Add 2')
     expect(sideLabel(sampleReport, { key: 'all', instance: null, tank: null })).toBe('Raid')
   })
 })
@@ -43,7 +44,7 @@ describe('selectKicks', () => {
     kick(3, 9500, 6, wardenSide),
     kick(3, 9600, 6, tankSide),
   ]
-  const summary = selectKicks([{ report: sampleReport, records }])
+  const summary = selectKicks([{ report: sampleReport, records }], 'Warden')
 
   it('counts kicks and casts that went off, sides by label', () => {
     expect(summary.kicks).toBe(3)

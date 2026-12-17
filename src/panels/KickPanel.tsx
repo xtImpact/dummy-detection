@@ -24,6 +24,8 @@ export interface KickPanelProps {
   damageAbilityId: number | null
   /** what a went-off cast is called ("raid stun"); default: the ability's name */
   wentOffNoun?: string
+  /** what an enemy a side is around is called ("Warden" gives "Warden 2"); default "Add" */
+  sideNoun?: string
   /** closing note */
   note?: ReactNode
 }
@@ -84,7 +86,7 @@ function SideTable(props: { side: KickSideSummary }) {
 
 export function KickPanel(props: KickPanelProps) {
   const { allNights } = useReports()
-  const summary = selectKicks(props.nights)
+  const summary = selectKicks(props.nights, props.sideNoun)
   const noun = props.wentOffNoun ?? props.abilityName
 
   if (summary.kicks === 0 && summary.wentOff === 0) {
@@ -135,7 +137,7 @@ export function KickPanel(props: KickPanelProps) {
                   replayHref={replayLink(report, record.pull, record.t)}
                 >
                   <Pill size="sm" tone="neutral">
-                    {sideLabel(report, record.side)}
+                    {sideLabel(report, record.side, props.sideNoun)}
                   </Pill>
                   <Pill size="sm" tone="bad">
                     {noun} not kicked
@@ -187,7 +189,7 @@ export function KickPanel(props: KickPanelProps) {
                 replayHref={replayLink(report, record.pull, record.t)}
               >
                 <Pill size="sm" tone="neutral">
-                  {sideLabel(report, record.side)}
+                  {sideLabel(report, record.side, props.sideNoun)}
                 </Pill>
                 <Pill size="sm" tone="good">
                   <PlayerLabel report={report} id={record.player} dot={false} /> kicked (

@@ -2,9 +2,11 @@
 import type { PullSummary, Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
 import { inScope } from '../../../app/scope'
+import { playerName } from '../../../app/pieces'
+import { compareNames, type FromNight } from '../../../panels'
 import { mechanicOf } from '../../mechanicOf'
 import { tankDuty, type TankFail, type TankFailKind } from '../engine/tankDuty'
-import { classIn, compareNames, itemsInScope, nameIn, tenths, type Item } from './p1Select'
+import { classIn, itemsInScope, tenths } from './p1Select'
 
 export type TankFilter = 'general' | TankFailKind
 
@@ -32,7 +34,7 @@ export interface TankRow {
   /** '' for records without a known tank */
   name: string
   playerClass: string
-  items: Item<TankFail>[]
+  items: FromNight<TankFail>[]
   rattlerSlam: number
   goreRattleKill: number
   stoneVenomDeaths: number
@@ -43,7 +45,7 @@ export interface TankRow {
 export interface TankFailsView {
   counts: Record<TankFilter, number>
   stoneVenomDeaths: number
-  items: Item<TankFail>[]
+  items: FromNight<TankFail>[]
   rows: TankRow[]
 }
 
@@ -54,7 +56,7 @@ export function selectTankFails(reports: readonly Report[], scope: Scope, filter
   const rows = new Map<string, TankRow>()
   for (const item of items) {
     const { report, record } = item
-    const name = record.tank === null ? '' : nameIn(report, record.tank)
+    const name = record.tank === null ? '' : playerName(report, record.tank)
     let row = rows.get(name)
     if (!row) {
       row = {

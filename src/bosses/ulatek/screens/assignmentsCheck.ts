@@ -5,7 +5,8 @@
 import type { Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
 import type { InterruptRecord } from '../../../engine/kit'
-import { flatten, nightsInScope, type FromNight } from '../../../panels'
+import { flatten, nightsInScope, type FromNight, compareNames } from '../../../panels'
+import { playerName } from '../../../app/pieces'
 import { mechanicOf } from '../../mechanicOf'
 import type { Moment } from '../../../contracts/report'
 import { anguishedCryInterrupts } from '../engine/anguishedCryInterrupts'
@@ -13,7 +14,7 @@ import { raidCooldowns } from '../engine/raidCooldowns'
 import { p2EggCarries, type P2Egg, type P2EggCarry } from '../engine/p2EggCarries'
 import { wardens, type WardenPull } from '../engine/wardens'
 import type { Assignments, PlannedCooldown } from './assignmentsNote'
-import { classIn, compareNames, nameIn } from './p1Select'
+import { classIn, classOfName } from './p1Select'
 import type { ParsedNote } from './soaksNote'
 
 // ---------------------------------------------------------------- sides
@@ -48,7 +49,7 @@ export function selectSideCheck(reports: readonly Report[], scope: Scope, assign
   const labels: [string, string] = [a.label, b.label]
   const rows = new Map<string, SideRow>()
   const rowOf = (report: Report, id: number) => {
-    const name = nameIn(report, id)
+    const name = playerName(report, id)
     let row = rows.get(name)
     if (!row) rows.set(name, (row = { name, playerClass: classIn(report, id), assigned: assignedOf(name), right: 0, wrong: 0, seen: 0, incidents: [] }))
     return row
@@ -58,7 +59,7 @@ export function selectSideCheck(reports: readonly Report[], scope: Scope, assign
     const sides = (item.record.sides ?? []).map((side) => side.players)
     if (sides.length === 0) continue
     pulls += 1
-    const names = sides.map((ids) => ids.map((id) => nameIn(item.report, id)))
+    const names = sides.map((ids) => ids.map((id) => playerName(item.report, id)))
     // which of the pull's sides is note side A: the order with the most players where the note has them
     const fit = (aIndex: number) =>
       names.reduce((sum, list, i) => sum + list.filter((n) => assignedOf(n) === (i === aIndex ? 0 : 1)).length, 0)
@@ -130,7 +131,7 @@ export function selectEggCheck(reports: readonly Report[], scope: Scope, assignm
   for (const items of byPull.values()) {
     const carriers = new Set<string>()
     for (const item of items) {
-      const name = nameIn(item.report, item.record.player)
+      const name = playerName(item.report, item.record.player)
       const row = rowOf(name, classIn(item.report, item.record.player))
       if (carriers.has(name)) continue
       carriers.add(name)
@@ -185,7 +186,7 @@ export function selectKickOrder(reports: readonly Report[], scope: Scope, assign
       const number = (counter.get(key) ?? 0) + 1
       counter.set(key, number)
       const expected = assignments.kicks[number - 1] ?? null
-      const kicker = item.record.player === null ? null : nameIn(item.report, item.record.player)
+      const kicker = item.record.player === null ? null : playerName(item.report, item.record.player)
       const status: KickStatus =
         item.record.kind === 'wentOff' ? 'wentOff' : expected === null ? 'notInOrder' : expected.includes(kicker!) ? 'right' : 'wrongKicker'
       return { item, number, expected, kicker, status }
@@ -201,16 +202,6 @@ export function assignedGroupsNote(assignments: Assignments): ParsedNote | null 
   const groups = assignments.shattering.map((g) => [...g]) as [string[], string[], string[]]
   const recognised = groups.reduce((sum, g) => sum + g.length, 0)
   return recognised > 0 ? { groups, unknown: [], recognised } : null
-}
-
-// ---------------------------------------------------------------- helpers
-
-function classOfName(reports: readonly Report[], name: string): string {
-  for (const report of reports) {
-    const player = report.roster.find((p) => p.name === name)
-    if (player) return player.class
-  }
-  return ''
 }
 
 // ---------------------------------------------------------------- cooldown plan
@@ -262,7 +253,7 @@ export function selectCooldownCheck(reports: readonly Report[], scope: Scope, pl
       const timed = rows
         .map((row) => {
           const id = ids.get(row.plan.player)
-          const phase = row.plan.phase === 1 ? pull.phases[0] : pull.phases[row.plan.phase - 1]
+          const phase = pull.phases[row.plan.phase - 1] // NSRT phase N = the pull's Nth phase
           if (id === undefined || !pull.playerIds.includes(id) || !phase) return null
           const t = phase.startMs - pull.startMs + row.plan.seconds * 1000
           return t <= pull.endMs - pull.startMs ? { row, id, t } : null
@@ -286,7 +277,9 @@ export function selectCooldownCheck(reports: readonly Report[], scope: Scope, pl
           const status = Math.abs(deltaMs) <= COOLDOWN_ON_TIME_MS ? 'onTime' : deltaMs < 0 ? 'early' : 'late'
           use = { item: { report, record: moment }, status, deltaMs }
         } else {
-          const died = record.deaths.some((d) => d.player === id && d.t < t)
+          // dead at the planned time: died before it and not back (battle res) by then;
+          // `back` is null when never back, undefined in reports stored before it existed
+          const died = record.deaths.some((d) => d.player === id && d.t < t && (d.back == null || d.back > t))
           use = { item: { report, record: moment }, status: died ? 'dead' : 'missed', deltaMs: null }
         }
         found.push({ row, use })

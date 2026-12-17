@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Swords } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { CastLog, CompareWindows, RaidDeaths, TopListEntry } from '../contracts/api'
 import type { Report } from '../contracts/report'
-import { Button, Card, EmptyState, Kpi, KpiGrid, LoadingLine, Note, Pill, Segmented, Spinner, Tooltip, cx, useSortedRows, type Sorter } from '../ui'
+import { Button, Card, EmptyState, Kpi, KpiGrid, LoadingLine, Note, Pill, Segmented, Spinner, Tooltip, cx, formatPercent, useSortedRows, type Sorter } from '../ui'
 import { compareUrl, useCompare, useCompareMany, useCompareVersion, type Loaded } from './api'
 import { DrillView } from './Drill'
 import { analyzeComparison, type Comparison, type LogState, type Phase } from './logic/analysis'
@@ -543,7 +543,7 @@ function CastTable(props: TableProps & { healer: boolean; showMinor: boolean; se
     { key: 'findings', label: 'Findings' },
   ]
   const table = useSortedRows(visible, CAST_SORTERS)
-  const pct1 = (x: number) => `${(x * 100).toFixed(1)}%`
+  const pct1 = (x: number) => formatPercent(x, 1, { fraction: true })
   return (
     <Card title={healer ? 'Casts and healing' : 'Casts and damage'} padded={false}>
       <div className="overflow-x-auto">

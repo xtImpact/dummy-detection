@@ -149,6 +149,49 @@ describe('session: following a live log', () => {
     expect(s.getState().followed?.status.live).toBe(false)
   })
 
+  it('deleting the log while a refresh runs neither brings it back nor polls again', async () => {
+    const { api } = fakeApi({ status: async () => status({ live: true }) })
+    let finish!: (report: Report) => void
+    const { s, timers } = session(api)
+    await s.open(CODE)
+    api.report = () => new Promise<Report>((resolve) => (finish = resolve))
+    const refreshing = s.refreshFollowed()
+    await vi.waitFor(() => expect(finish).toBeDefined())
+    await s.remove(CODE)
+    finish(withPull(sampleReport))
+    await refreshing
+    expect(s.getState().views[CODE]).toBeUndefined()
+    expect(timers).toHaveLength(0)
+  })
+
+  it('deleting the log while the refresh checks its status does not download it again', async () => {
+    let answer!: (value: LogStatus) => void
+    const { api, calls } = fakeApi({ status: async () => status({ live: true }) })
+    const { s } = session(api)
+    await s.open(CODE)
+    api.status = () => new Promise<LogStatus>((resolve) => (answer = resolve))
+    const refreshing = s.refreshFollowed()
+    await vi.waitFor(() => expect(answer).toBeDefined())
+    await s.remove(CODE)
+    answer(status({ live: true, pulls: 4, version: '4:9:1300000' }))
+    await refreshing
+    expect(calls.filter((call) => call === 'report:refresh')).toHaveLength(0)
+  })
+
+  it('a live tick that ends after the delete does not bring the log back', async () => {
+    let answer!: (value: LogStatus) => void
+    const { api } = fakeApi({ status: async () => status({ live: true }) })
+    const { s } = session(api)
+    await s.open(CODE)
+    api.status = () => new Promise<LogStatus>((resolve) => (answer = resolve))
+    const tick = s.liveTick()
+    await vi.waitFor(() => expect(answer).toBeDefined())
+    await s.remove(CODE)
+    answer(status({ live: true, pulls: 4, version: '4:9:1300000' }))
+    await tick
+    expect(s.getState().views[CODE]).toBeUndefined()
+  })
+
   it('deleting the followed log stops following it', async () => {
     const { api } = fakeApi({ status: async () => status({ live: true }) })
     const { s, timers } = session(api)
@@ -156,5 +199,27 @@ describe('session: following a live log', () => {
     await s.remove(CODE)
     expect(s.getState().followed).toBeNull()
     expect(timers).toHaveLength(0)
+  })
+})
+
+describe('session: the stored list', () => {
+  it('a reload asked while one runs loads again afterwards, so it sees what changed meanwhile', async () => {
+    const answers = [[stored], [stored, { ...stored, code: 'NewNight00000001' }]]
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    let calls = 0
+    const { api } = fakeApi()
+    api.listLogs = async () => {
+      const answer = answers[Math.min(calls++, answers.length - 1)]
+      if (calls === 1) await gate
+      return { logs: answer }
+    }
+    const { s } = session(api)
+    const first = s.loadList()
+    const second = s.loadList() // asked while the first runs, e.g. after a new log was stored
+    release()
+    await Promise.all([first, second])
+    expect(calls).toBe(2)
+    expect(s.getState().list?.map((log) => log.code)).toEqual([CODE, 'NewNight00000001'])
   })
 })

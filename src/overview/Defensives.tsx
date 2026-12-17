@@ -7,7 +7,7 @@ import { AlertTriangle, FlaskConical, ShieldCheck, ShieldHalf, ShieldOff } from 
 import { useReports, useScope } from '../app/context'
 import { playerHitsLink, replayLink } from '../app/links'
 import { MomentLine, abilityLabel, deathLimitText } from '../app/pieces'
-import { Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, PlayerName, Segmented, cx, toneText, type Column, type Tone } from '../ui'
+import { Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, PlayerName, Segmented, cx, formatPercent, toneText, type Column, type Tone } from '../ui'
 import { countText } from './common'
 import { filterDefRecords, selectDefensives, type DefFilter, type DefPlayerRow, type DefRecord } from './defensiveRows'
 import { PhaseTag } from './PhaseTag'
@@ -208,7 +208,7 @@ function DefLine({ entry, night }: { entry: DefRecord; night: boolean }) {
         </Pill>
       ) : (
         <Pill size="sm" tone="warn">
-          {ability} · {record.healthPct.toFixed(1)}%
+          {ability} · {formatPercent(record.healthPct)}
         </Pill>
       )}
       {entry.usedSomething ? (

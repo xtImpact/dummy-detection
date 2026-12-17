@@ -127,6 +127,8 @@ export interface Attempt {
   isDeadAt(player: number, time: number): boolean
   /** ms of [from, to] the player was not dead: a death lasts until the first sign of life after death + 1000 ms */
   aliveMs(player: number, from: number, to: number): number
+  /** after a death at `deathTime`: the first sign of life after deathTime + 1000 ms (a battle res), or null */
+  aliveAgainAt(player: number, deathTime: number): number | null
   /** overkill > 0, or the target died within 50 ms either side */
   isLethal(hit: WclEvent): boolean
   /** health % of a hit with resources, one decimal; null when the event carries no health */

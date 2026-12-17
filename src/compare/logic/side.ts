@@ -14,11 +14,6 @@ export type Identity = string
 
 export const identityOf = (kind: AuraKind, auraId: number): Identity => `${kind}:${auraId}`
 
-export function parseIdentity(identity: Identity): { kind: AuraKind; auraId: number } {
-  const [kind, id] = identity.split(':')
-  return { kind: kind as AuraKind, auraId: Number(id) }
-}
-
 export interface Point {
   t: number
   v: number
@@ -326,15 +321,4 @@ export function buildSide(logs: readonly CastLog[], outputRole: Role): Side {
     return { index, log, tracks, allTracks, alive, bloodlust, casts, hits }
   })
   return { outputRole, pulls, meta, icons, spellIds }
-}
-
-/** Tracks of a moment's pull that count for an identity at that moment (target rules of 7.2). */
-export function tracksAt(pull: PullData, identity: Identity, moment: Pick<Moment, 'target' | 'kind'>): Track[] {
-  const source = moment.kind === 'hit' ? pull.allTracks : pull.tracks
-  return source.filter((track) => {
-    if (track.identity !== identity) return false
-    if (moment.kind === 'hit' || track.kind === 'own') return true
-    if (track.kind === 'enemy') return moment.target === null || track.sub === moment.target
-    return moment.target !== null && track.sub === moment.target
-  })
 }

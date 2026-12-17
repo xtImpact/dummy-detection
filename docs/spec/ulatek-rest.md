@@ -343,7 +343,7 @@ Interrupts builder (2.2) with: cast = abilities whose name contains "anguished c
 
 ### 4.8 Raid cooldown casts (mechanic `raidCooldowns`)
 
-Extra: per pull one Casts question for the whole pull, type `cast`, ability in the kit's list of raid, healing and utility cooldowns (`engine/kit/raidCooldowns.ts`, cast ids as NSRT notes name them, with names). One record per pull: moment = pull start; casts by players (actor type Player) of those ids, once per (player, id, time), in time order with t = ms since the pull start; the pull's player deaths with t. Used by the assignments note's cooldown timings (screens 5.6).
+Extra: per pull one Casts question for the whole pull, type `cast`, ability in the kit's list of raid, healing and utility cooldowns (`engine/kit/raidCooldowns.ts`, cast ids as NSRT notes name them, with names). One record per pull: moment = pull start; casts by players (actor type Player) of those ids, once per (player, id, time), in time order with t = ms since the pull start; the pull's player deaths with t and `back` (alive again at, encounter 4.5; null when never). Used by the assignments note's cooldown timings (screens 5.6).
 
 ---
 

@@ -1,10 +1,12 @@
 /** Soaks panels (P1 and Shattering), pure part (screens 4.4 and 6). */
 import type { Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
+import { playerName } from '../../../app/pieces'
+import { compareNames, type FromNight } from '../../../panels'
 import { mechanicOf } from '../../mechanicOf'
 import { PHASE } from '../definition'
 import { soaks, type ShatteringConfidence, type SoakPhase, type SoakRecord } from '../engine/soaks'
-import { classIn, compareNames, intPercent, itemsInScope, nameIn, type Item } from './p1Select'
+import { classIn, intPercent, itemsInScope } from './p1Select'
 import { isNoteActive, noteGroupOf, rejudgeWithNote, type ParsedNote } from './soaksNote'
 
 export interface SoakGroup {
@@ -30,7 +32,7 @@ export interface SoakPlayerRow {
 }
 
 export interface SoakIncident {
-  item: Item<SoakRecord>
+  item: FromNight<SoakRecord>
   kind: 'missed' | 'wrong' | 'dead'
   double: boolean
 }
@@ -50,7 +52,7 @@ export type SoakConfidence = ShatteringConfidence | 'note'
 
 export interface SoaksView {
   phase: SoakPhase
-  soaks: Item<SoakRecord>[]
+  soaks: FromNight<SoakRecord>[]
   groups: SoakGroup[]
   /** group tables: one per group, then the rest (group 0) */
   tables: { group: SoakGroup | null; rows: SoakPlayerRow[] }[]
@@ -73,7 +75,7 @@ function p1GroupOf(report: Report, number: number, ids: readonly number[]): Soak
   return {
     number,
     label: P1_GROUP_LABELS[number - 1] ?? `Group ${number}`,
-    members: ids.map((id) => nameIn(report, id)).sort(compareNames),
+    members: ids.map((id) => playerName(report, id)).sort(compareNames),
   }
 }
 
@@ -86,7 +88,7 @@ export function selectP1Groups(reports: readonly Report[]): SoakGroup[] {
 }
 
 /** Label of a soak's expected group, from the soak's own night. */
-export function expectedGroupLabel(item: Item<SoakRecord>): string {
+export function expectedGroupLabel(item: FromNight<SoakRecord>): string {
   const { report, record } = item
   if (record.phase === PHASE.p1) {
     const ids = mechanicOf(report, soaks)?.p1Groups[record.expectedGroup - 1] ?? []
@@ -108,7 +110,7 @@ function shatteringGroupsOf(reports: readonly Report[]): { groups: SoakGroup[]; 
     groups: s.groups.map((ids, i) => ({
       number: i + 1,
       label: `Group ${i + 1}`,
-      members: ids.map((id) => nameIn(chosen, id)).sort(compareNames),
+      members: ids.map((id) => playerName(chosen, id)).sort(compareNames),
     })),
     confidence: s.confidence,
     rounds: s.roundsObserved,
@@ -117,10 +119,10 @@ function shatteringGroupsOf(reports: readonly Report[]): { groups: SoakGroup[]; 
 
 // ---------------------------------------------------------------- per player
 
-function playerRows(items: readonly Item<SoakRecord>[]): SoakPlayerRow[] {
+function playerRows(items: readonly FromNight<SoakRecord>[]): SoakPlayerRow[] {
   const rows = new Map<string, SoakPlayerRow>()
   const rowOf = (report: Report, id: number) => {
-    const name = nameIn(report, id)
+    const name = playerName(report, id)
     let row = rows.get(name)
     if (!row) {
       row = { name, playerClass: classIn(report, id), correct: 0, missed: 0, wrong: 0, double: 0, dead: 0, exempt: 0, rate: 100, incidents: [] }
@@ -159,7 +161,7 @@ function playerRows(items: readonly Item<SoakRecord>[]): SoakPlayerRow[] {
   )
 }
 
-function totalsOf(items: readonly Item<SoakRecord>[], rows: readonly SoakPlayerRow[]): SoakTotals {
+function totalsOf(items: readonly FromNight<SoakRecord>[], rows: readonly SoakPlayerRow[]): SoakTotals {
   const clean = items.filter((i) => i.record.clean).length
   const sum = (pick: (row: SoakPlayerRow) => number) => rows.reduce((total, row) => total + pick(row), 0)
   return {

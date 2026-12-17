@@ -17,7 +17,7 @@ import {
   flatten,
   splitByGroups,
 } from '../../../panels'
-import { Card, DataTable, EmptyState, Kpi, KpiGrid, Pill, formatDamage, type Column } from '../../../ui'
+import { Card, DataTable, EmptyState, Kpi, KpiGrid, Pill, formatDamage, formatSeconds, type Column } from '../../../ui'
 import { SPELL } from '../definition'
 import { VIPER_LIMIT } from './vipers'
 import {
@@ -79,7 +79,7 @@ function BlightTable(props: { rows: BlightRow[]; title: ReactNode; night: boolea
       align: 'right',
       sortValue: (row) => row.shortestGapMs,
       sortFirst: 'asc',
-      render: (row) => `${(row.shortestGapMs / 1000).toFixed(2)} s`,
+      render: (row) => formatSeconds(row.shortestGapMs, 2),
     },
   ]
   return (
@@ -114,7 +114,7 @@ function BlightTable(props: { rows: BlightRow[]; title: ReactNode; night: boolea
                   replayHref={replayLink(report, record.pull, record.t)}
                 >
                   <Pill size="sm" tone="bad">
-                    +{(record.gapMs / 1000).toFixed(2)} s after <PlayerLabel report={report} id={record.previous} dot={false} />
+                    +{formatSeconds(record.gapMs, 2)} after <PlayerLabel report={report} id={record.previous} dot={false} />
                   </Pill>
                 </MomentLine>
               ))}
@@ -163,6 +163,7 @@ export function MaliceKicksPanel() {
   return (
     <KickPanel
       abilityName="Malice"
+      sideNoun="Warden"
       nights={maliceInScope(reports, scope)}
       wentOffBeyondLimit={wentOffBeyondLimit(maliceInScope, reports, scope)}
       damageAbilityId={SPELL.maliceDamage}
@@ -207,7 +208,7 @@ export function WardensPanel() {
               >
                 {record.killSyncMs !== null ? (
                   <Pill size="sm" tone={record.killSyncMs <= WARDEN_SYNC_GOOD_MS ? 'good' : 'warn'}>
-                    died {(record.killSyncMs / 1000).toFixed(1)} s apart
+                    died {formatSeconds(record.killSyncMs)} apart
                   </Pill>
                 ) : (
                   <Pill size="sm">{Math.min(record.kills, 2)}/2 Wardens dead</Pill>

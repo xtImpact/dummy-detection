@@ -5,18 +5,11 @@
 import type { PullSummary, Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
 import { inScope } from '../../../app/scope'
+import { playerName } from '../../../app/pieces'
+import { compareNames, type FromNight } from '../../../panels'
 import { mechanicOf } from '../../mechanicOf'
 import { eggCarriers, type EggFail } from '../engine/eggCarriers'
-import {
-  classIn,
-  compareNames,
-  itemsInScope,
-  nameIn,
-  roundBuckets,
-  roundOf,
-  type Item,
-  type RoundBucket,
-} from './p1Select'
+import { classIn, itemsInScope, roundBuckets, roundOf, type RoundBucket } from './p1Select'
 
 // ---------------------------------------------------------------- regulars across nights
 
@@ -25,7 +18,7 @@ export function selectRegulars(reports: readonly Report[]): string[] {
   const names: string[] = []
   for (const report of reports) {
     for (const id of mechanicOf(report, eggCarriers)?.regulars ?? []) {
-      const name = nameIn(report, id)
+      const name = playerName(report, id)
       if (!names.includes(name)) names.push(name)
     }
   }
@@ -48,8 +41,8 @@ export interface Participant {
 
 export interface CollisionIncident {
   /** the first record: its moment and links */
-  first: Item<EggFail>
-  records: Item<EggFail>[]
+  first: FromNight<EggFail>
+  records: FromNight<EggFail>[]
   deathsBefore: number
   gapMs: number
   lethal: boolean
@@ -63,7 +56,7 @@ export interface FailPlayerRow {
   /** non-regular items with all regulars alive / with a regular dead */
   whileAllAlive: number
   asBackup: number
-  items: Item<EggFail>[]
+  items: FromNight<EggFail>[]
   wave: number
   collision: number
   averageDamage: number
@@ -72,15 +65,15 @@ export interface FailPlayerRow {
 
 export interface EggFailsView {
   regulars: string[]
-  waves: Item<EggFail>[]
-  collisions: Item<EggFail>[]
-  splashes: Item<EggFail>[]
+  waves: FromNight<EggFail>[]
+  collisions: FromNight<EggFail>[]
+  splashes: FromNight<EggFail>[]
   incidents: CollisionIncident[]
   /** incidents of the round filter (all incidents without one) */
   shownIncidents: CollisionIncident[]
   /** wave + collision records */
   fails: number
-  items: Item<EggFail>[]
+  items: FromNight<EggFail>[]
   lethalItems: number
   rows: FailPlayerRow[]
   waveRounds: RoundBucket[]
@@ -93,8 +86,8 @@ export function isByRegular(fail: EggFail, regulars: readonly string[]): boolean
 }
 
 /** Collision records of one pull grouped into incidents: chained within 300 ms (screens 4.1). */
-export function collisionIncidents(collisions: readonly Item<EggFail>[], regulars: readonly string[]): CollisionIncident[] {
-  const groups = new Map<string, Item<EggFail>[]>()
+export function collisionIncidents(collisions: readonly FromNight<EggFail>[], regulars: readonly string[]): CollisionIncident[] {
+  const groups = new Map<string, FromNight<EggFail>[]>()
   for (const item of collisions) {
     const key = `${item.report.log.code}:${item.record.pull}`
     let list = groups.get(key)
@@ -104,9 +97,9 @@ export function collisionIncidents(collisions: readonly Item<EggFail>[], regular
   const incidents: CollisionIncident[] = []
   for (const list of groups.values()) {
     const sorted = [...list].sort(
-      (a, b) => a.record.t - b.record.t || compareNames(nameIn(a.report, a.record.player), nameIn(b.report, b.record.player)),
+      (a, b) => a.record.t - b.record.t || compareNames(playerName(a.report, a.record.player), playerName(b.report, b.record.player)),
     )
-    let current: Item<EggFail>[] = []
+    let current: FromNight<EggFail>[] = []
     const flush = () => {
       if (current.length > 0) incidents.push(incidentOf(current, regulars))
       current = []
@@ -131,13 +124,13 @@ export function collisionIncidents(collisions: readonly Item<EggFail>[], regular
   )
 }
 
-function incidentOf(records: Item<EggFail>[], regulars: readonly string[]): CollisionIncident {
+function incidentOf(records: FromNight<EggFail>[], regulars: readonly string[]): CollisionIncident {
   const first = records[0]
   const last = records[records.length - 1]
   const report = first.report
   const byName = new Map<string, Participant>()
   for (const { record } of records) {
-    const name = nameIn(report, record.player)
+    const name = playerName(report, record.player)
     const known = byName.get(name)
     if (known) {
       known.lethal ||= record.lethal
@@ -148,13 +141,13 @@ function incidentOf(records: Item<EggFail>[], regulars: readonly string[]): Coll
       playerClass: classIn(report, record.player),
       regular: isByRegular(record, regulars),
       allRegularsAlive: record.regular ? null : record.allRegularsAlive,
-      deadRegulars: record.deadRegulars.map((id) => nameIn(report, id)),
+      deadRegulars: record.deadRegulars.map((id) => playerName(report, id)),
       lethal: record.lethal,
     })
   }
   for (const { record } of records) {
     for (const partner of record.partners) {
-      const name = nameIn(report, partner)
+      const name = playerName(report, partner)
       if (byName.has(name)) continue
       byName.set(name, {
         name,
@@ -195,7 +188,7 @@ export function selectEggFails(reports: readonly Report[], scope: Scope, filter:
   const rows = new Map<string, FailPlayerRow>()
   for (const item of items) {
     const { report, record } = item
-    const name = nameIn(report, record.player)
+    const name = playerName(report, record.player)
     let row = rows.get(name)
     if (!row) {
       row = {

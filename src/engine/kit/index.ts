@@ -7,6 +7,7 @@ import type { MechanicModule } from '../../contracts/boss'
 import type { Attempt, Encounter, KickerRef, Roster } from '../../contracts/encounter'
 import type { Moment } from '../../contracts/report'
 import type { AskReport, EventRequest, WclEvent } from '../../contracts/wcl'
+import { eventsBetween } from '../core/timeline'
 
 /** Highest damage first, ties by name. */
 export interface DamageByPlayer {
@@ -143,14 +144,8 @@ function findInterrupts(encounter: Encounter, config: InterruptConfig): Interrup
         lastCounted.set(side.key, e.timestamp)
         let damage = 0
         if (config.damageId !== undefined) {
-          for (const h of attempt.events) {
-            if (
-              isHit(h) &&
-              h.abilityGameID === config.damageId &&
-              roster.isPlayer(h.targetID) &&
-              h.timestamp >= e.timestamp &&
-              h.timestamp <= e.timestamp + 5000
-            ) {
+          for (const h of eventsBetween(attempt.events, e.timestamp, e.timestamp + 5000)) {
+            if (isHit(h) && h.abilityGameID === config.damageId && roster.isPlayer(h.targetID)) {
               damage += h.amount ?? 0
             }
           }

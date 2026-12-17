@@ -7,6 +7,7 @@ import type { MechanicModule } from '../../../contracts/boss'
 import type { Attempt, Encounter } from '../../../contracts/encounter'
 import type { Moment } from '../../../contracts/report'
 import { MECHANIC, NPC_NAME, PHASE, SPELL } from '../definition'
+import { eventsBetween } from '../../../engine/core/timeline'
 import { fromUlatek, isMeleeFrom } from './p1Common'
 
 // ---------------------------------------------------------------- result types
@@ -149,9 +150,7 @@ function p1GroupsOf(soaksByPull: Soak[][]): Map<number, 1 | 2> {
 export function bossTankAt(encounter: Encounter, attempt: Attempt, start: number): number | null {
   const nearest = (from: number, to: number) => {
     let best: { time: number; tank: number } | null = null
-    for (const event of attempt.events) {
-      if (event.timestamp < from) continue
-      if (event.timestamp > to) break
+    for (const event of eventsBetween(attempt.events, from, to)) {
       if (!isMeleeFrom(encounter, event, fromUlatek)) continue
       const target = event.targetID
       if (target === undefined || !attempt.isTank(target)) continue
@@ -164,9 +163,7 @@ export function bossTankAt(encounter: Encounter, attempt: Attempt, start: number
   const byMelee = nearest(start - 12_000, start + 5000) ?? nearest(start - 25_000, start + 10_000)
   if (byMelee !== null) return byMelee
   let byVenom: number | null = null
-  for (const event of attempt.events) {
-    if (event.timestamp < start - 10_000) continue
-    if (event.timestamp > start) break
+  for (const event of eventsBetween(attempt.events, start - 10_000, start)) {
     if (event.abilityGameID !== SPELL.stoneVenom) continue
     if (event.type !== 'applydebuff' && event.type !== 'applydebuffstack') continue
     if (event.targetID !== undefined && attempt.isTank(event.targetID)) byVenom = event.targetID

@@ -2,7 +2,6 @@
 import { useState, type ReactNode } from 'react'
 import { cx } from '../ui'
 import { iconUrl, itemLink, itemTooltipData, spellLink } from './logic/format'
-import { spaced } from './logic/specs'
 
 /**
  * Fixed side colours from the Okabe–Ito set (sky blue and reddish purple), kept clear of the
@@ -52,10 +51,6 @@ export function GameIcon(props: { icon: string | null | undefined; size?: number
       className={cx('inline-block shrink-0 rounded-sm', props.grey && 'opacity-40 grayscale', props.className)}
     />
   )
-}
-
-export function specLabel(spec: string, className?: string): string {
-  return [spaced(spec), className ? spaced(className) : ''].filter(Boolean).join(' ')
 }
 
 /** "+12%" / "−5%" with a real minus. */

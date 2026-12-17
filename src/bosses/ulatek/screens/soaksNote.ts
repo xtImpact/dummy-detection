@@ -2,9 +2,11 @@
  * The Shattering groups note (screens 6.1): parse three groups out of pasted text (an MRT
  * note, for example) and judge the Shattering soaks again against them. Pure.
  */
+import { playerName } from '../../../app/pieces'
+import { compareNames, type FromNight } from '../../../panels'
 import type { SoakRecord, WrongSoaker } from '../engine/soaks'
 import { GROUP_ORDERS } from '../engine/soaks'
-import { compareNames, nameIn, type Item } from './p1Select'
+
 
 // ---------------------------------------------------------------- spellings
 
@@ -105,19 +107,19 @@ export function groupsAsNote(groups: readonly (readonly string[])[]): string {
  * pull: the best order over the first three soaks, then each soak's wrong, missed and dead
  * from its soakers and its absent lists. Returns the records in the input order.
  */
-export function rejudgeWithNote(items: readonly Item<SoakRecord>[], note: ParsedNote): Item<SoakRecord>[] {
-  const groupOf = (item: Item<SoakRecord>, id: number) => noteGroupOf(note, nameIn(item.report, id))
-  const byPull = new Map<string, Item<SoakRecord>[]>()
+export function rejudgeWithNote(items: readonly FromNight<SoakRecord>[], note: ParsedNote): FromNight<SoakRecord>[] {
+  const groupOf = (item: FromNight<SoakRecord>, id: number) => noteGroupOf(note, playerName(item.report, id))
+  const byPull = new Map<string, FromNight<SoakRecord>[]>()
   for (const item of items) {
     const key = `${item.report.log.code}:${item.record.pull}`
     let list = byPull.get(key)
     if (!list) byPull.set(key, (list = []))
     list.push(item)
   }
-  const judged = new Map<Item<SoakRecord>, Item<SoakRecord>>()
+  const judged = new Map<FromNight<SoakRecord>, FromNight<SoakRecord>>()
   for (const list of byPull.values()) {
     const sorted = [...list].sort((a, b) => a.record.soak - b.record.soak || a.record.t - b.record.t)
-    const soakersOf = (item: Item<SoakRecord>) => [...item.record.correct, ...item.record.wrong.map((w) => w.player)]
+    const soakersOf = (item: FromNight<SoakRecord>) => [...item.record.correct, ...item.record.wrong.map((w) => w.player)]
     let order = GROUP_ORDERS[0]
     let fit = -1
     for (const candidate of GROUP_ORDERS) {
@@ -132,7 +134,7 @@ export function rejudgeWithNote(items: readonly Item<SoakRecord>[], note: Parsed
     sorted.forEach((item, i) => {
       const expected = order[i % 3]
       const { report } = item
-      const byName = (a: number, b: number) => compareNames(nameIn(report, a), nameIn(report, b))
+      const byName = (a: number, b: number) => compareNames(playerName(report, a), playerName(report, b))
       const soakers = soakersOf(item).sort(byName)
       const previous = sorted.slice(Math.max(0, i - 2), i).map(soakersOf)
       const wrong: WrongSoaker[] = []

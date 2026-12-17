@@ -70,6 +70,12 @@ export function formatPercent(
   return `${pct.toFixed(decimals)}%`
 }
 
+/** Seconds from ms: `1.2 s`, `0.57 s` with two decimals. */
+export function formatSeconds(ms: MaybeNumber, decimals = 1): string {
+  if (missing(ms) || !Number.isFinite(ms)) return DASH
+  return `${(ms / 1000).toFixed(decimals)} s`
+}
+
 /** Signed seconds from ms: `+1.2s`, `−0.8s` (U+2212), `0.0s`. */
 export function formatSignedSeconds(ms: MaybeNumber, decimals = 1): string {
   if (missing(ms)) return DASH

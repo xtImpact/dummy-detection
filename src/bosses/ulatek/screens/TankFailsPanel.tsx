@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { HeartCrack, Shield, ShieldAlert, Skull, Swords } from 'lucide-react'
 import { useReports, useScope } from '../../../app/context'
 import { abilityHitsLink, playerHitsLink, replayLink } from '../../../app/links'
-import { MomentLine, abilityLabel, formatMoment } from '../../../app/pieces'
+import { MomentLine, abilityLabel, formatMoment, playerName } from '../../../app/pieces'
 import { Card, DASH, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, Segmented, formatPercent, type Column } from '../../../ui'
+import { type FromNight } from '../../../panels'
 import { SPELL } from '../definition'
 import type { TankFail } from '../engine/tankDuty'
 import { Count, Drill, NameChip, SideCard, WithSide, goodWhenZero } from './p1Pieces'
-import { classIn, deathLimitText, itemKey, nameIn, tenths, type Item } from './p1Select'
+import { classIn, deathLimitText, itemKey, tenths } from './p1Select'
 import { isUncertain, selectTankFails, type TankFilter, type TankRow } from './tankFailsSelect'
 
 const FILTERS: { value: TankFilter; label: string }[] = [
@@ -114,11 +115,11 @@ export function TankFailsPanel() {
   )
 }
 
-function TankLine(props: { item: Item<TankFail>; night: boolean }) {
+function TankLine(props: { item: FromNight<TankFail>; night: boolean }) {
   const { report, record } = props.item
-  const name = (id: number | null) => (id === null ? 'unknown' : nameIn(report, id))
+  const name = (id: number | null) => (id === null ? 'unknown' : playerName(report, id))
   const chip = (id: number | null) =>
-    id === null ? <span className="text-ink-muted">unknown</span> : <NameChip name={nameIn(report, id)} playerClass={classIn(report, id)} />
+    id === null ? <span className="text-ink-muted">unknown</span> : <NameChip name={playerName(report, id)} playerClass={classIn(report, id)} />
   const replay = replayLink(report, record.pull, record.t)
 
   if (record.kind === 'uncheckedRage' || record.kind === 'rattlerSlam') {

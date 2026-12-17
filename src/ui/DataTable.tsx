@@ -28,14 +28,11 @@ export interface DataTableProps<Row> {
   rows: readonly Row[]
   rowKey: (row: Row, index: number) => string | number
   defaultSort?: SortState
-  onSortChange?: (sort: SortState | null) => void
   /** makes rows expandable */
   renderDetail?: (row: Row) => ReactNode
   canExpand?: (row: Row) => boolean
   rowTone?: (row: Row) => Tone | undefined
-  onRowClick?: (row: Row) => void
   stickyHeader?: boolean
-  stickyOffset?: number
   /** makes the table its own scroll box */
   maxHeight?: number | string
   empty?: ReactNode
@@ -59,13 +56,10 @@ export function DataTable<Row>({
   rows,
   rowKey,
   defaultSort,
-  onSortChange,
   renderDetail,
   canExpand,
   rowTone,
-  onRowClick,
   stickyHeader = true,
-  stickyOffset = 0,
   maxHeight,
   empty = 'Nothing to show',
   dense,
@@ -81,11 +75,7 @@ export function DataTable<Row>({
     return sortRows(rows, column.sortValue, sort.dir)
   }, [rows, columns, sort])
 
-  const clickHeader = (column: Column<Row>) => {
-    const next = nextSort(sort, column.key, column.sortFirst)
-    setSort(next)
-    onSortChange?.(next)
-  }
+  const clickHeader = (column: Column<Row>) => setSort(nextSort(sort, column.key, column.sortFirst))
 
   const toggle = (key: string | number) =>
     setExpanded((prev) => {
@@ -97,11 +87,10 @@ export function DataTable<Row>({
 
   const totalColumns = columns.length + (expandable ? 1 : 0)
   const scrollStyle: CSSProperties | undefined = maxHeight != null ? { maxHeight, overflow: 'auto' } : undefined
-  const tableStyle = { '--dd-sticky-top': `${maxHeight != null ? 0 : stickyOffset}px` } as CSSProperties
 
   return (
     <div className={cx('min-w-0', className)} style={scrollStyle}>
-      <table className="dd-table" data-dense={dense ? 'true' : undefined} data-sticky={stickyHeader ? 'true' : undefined} style={tableStyle}>
+      <table className="dd-table" data-dense={dense ? 'true' : undefined} data-sticky={stickyHeader ? 'true' : undefined}>
         <thead>
           <tr>
             {expandable && <th aria-label="Expand" style={{ width: 32, paddingRight: 0 }} />}
@@ -142,15 +131,13 @@ export function DataTable<Row>({
               const rowCanExpand = expandable && (canExpand ? canExpand(row) : true)
               const isOpen = rowCanExpand && expanded.has(key)
               const tone = rowTone?.(row)
-              const clickable = rowCanExpand || (!expandable && onRowClick != null)
-              const onClick = rowCanExpand ? () => toggle(key) : !expandable && onRowClick ? () => onRowClick(row) : undefined
               return (
                 <Fragment key={key}>
                   <tr
                     data-row=""
                     aria-expanded={rowCanExpand ? isOpen : undefined}
-                    onClick={onClick}
-                    className={cx(clickable && 'cursor-pointer', tone && rowToneClass[tone], isOpen && 'bg-raised/40')}
+                    onClick={rowCanExpand ? () => toggle(key) : undefined}
+                    className={cx(rowCanExpand && 'cursor-pointer', tone && rowToneClass[tone], isOpen && 'bg-raised/40')}
                   >
                     {expandable && (
                       <td style={{ paddingRight: 0 }} className="text-ink-faint">

@@ -1,6 +1,6 @@
 /** Omnium Folio card on the Talents tab (spec compare.md 11.2, 7.12). */
 import type { CastLog } from '../contracts/api'
-import { Card, LoadingLine, Pill, Tooltip } from '../ui'
+import { Card, LoadingLine, Pill, Tooltip, formatPercent } from '../ui'
 import { compareUrl, useCompare } from './api'
 import { FOLIO_ROWS, readFolio, type FolioPick, type FolioRow } from './logic/folio'
 import { GameIcon, SideDot, Wowhead } from './pieces'
@@ -9,7 +9,7 @@ import type { CompareSetup } from './setup'
 /** Shares under 1 % keep two decimals: in raids the rune damage is tiny. */
 export function shareText(share: number): string {
   const pct = share * 100
-  return `${pct < 1 ? pct.toFixed(2) : pct.toFixed(1)}%`
+  return formatPercent(pct, pct < 1 ? 2 : 1)
 }
 
 function detailOf(pick: FolioPick): string | null {

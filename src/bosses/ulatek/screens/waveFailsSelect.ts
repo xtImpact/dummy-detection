@@ -1,21 +1,23 @@
 /** Wave Fails panel, pure part (screens 4.2). */
 import type { Report } from '../../../contracts/report'
 import type { Scope } from '../../../contracts/scope'
+import { playerName } from '../../../app/pieces'
+import { compareNames, type FromNight } from '../../../panels'
 import { mechanicOf } from '../../mechanicOf'
 import { waves, type WaveHit } from '../engine/waves'
-import { classIn, compareNames, itemsInScope, nameIn, roundBuckets, roundOf, type Item, type RoundBucket } from './p1Select'
+import { classIn, itemsInScope, roundBuckets, roundOf, type RoundBucket } from './p1Select'
 
 export interface WavePlayerRow {
   name: string
   playerClass: string
-  items: Item<WaveHit>[]
+  items: FromNight<WaveHit>[]
   withEgg: number
   averageDamage: number
   lethal: number
 }
 
 export interface WaveFailsView {
-  hits: Item<WaveHit>[]
+  hits: FromNight<WaveHit>[]
   withEgg: number
   lethal: number
   playersHit: number
@@ -34,9 +36,9 @@ export function selectWaveFails(reports: readonly Report[], scope: Scope, round:
   const rows = new Map<string, WavePlayerRow>()
   const allRows = new Set<string>()
   for (const item of hits) {
-    allRows.add(nameIn(item.report, item.record.player))
+    allRows.add(playerName(item.report, item.record.player))
     if (round !== null && roundOf(item.record.t) !== round) continue
-    const name = nameIn(item.report, item.record.player)
+    const name = playerName(item.report, item.record.player)
     let row = rows.get(name)
     if (!row) {
       row = { name, playerClass: classIn(item.report, item.record.player), items: [], withEgg: 0, averageDamage: 0, lethal: 0 }

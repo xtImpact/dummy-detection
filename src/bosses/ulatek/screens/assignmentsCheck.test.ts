@@ -96,6 +96,22 @@ describe('cooldown check', () => {
     expect(check.counts).toEqual({ onTime: 1, early: 1, late: 1, missed: 1, dead: 1 })
   })
 
+  it('a player back from a battle res before the planned time missed it, not dead', () => {
+    const report = structuredClone(fixtureReport)
+    const pulls = report.mechanics.raidCooldowns as { pull: number; deaths: { player: number; t: number; back: number | null }[] }[]
+    pulls.find((p) => p.pull === 3)!.deaths[0].back = 150_000 // Mirelle died at 100 s, back at 150 s
+    const check = selectCooldownCheck([report], anyScope, assignments.cooldowns)
+    expect(check.rows.find((r) => r.plan.player === 'Mirelle')!.uses.map((u) => u.status)).toEqual(['late', 'missed'])
+  })
+
+  it('a death stored before deaths had `back` still counts as dead', () => {
+    const report = structuredClone(fixtureReport)
+    const pulls = report.mechanics.raidCooldowns as { pull: number; deaths: { player: number; t: number; back?: number | null }[] }[]
+    delete pulls.find((p) => p.pull === 3)!.deaths[0].back
+    const check = selectCooldownCheck([report], anyScope, assignments.cooldowns)
+    expect(check.rows.find((r) => r.plan.player === 'Mirelle')!.uses.map((u) => u.status)).toEqual(['late', 'dead'])
+  })
+
   it('follows the death limit at the planned time', () => {
     const check = selectCooldownCheck([fixtureReport], { ...anyScope, maxDeaths: 0 }, assignments.cooldowns)
     expect(check.rows.find((r) => r.plan.player === 'Mirelle')!.uses.map((u) => u.status)).toEqual(['late'])

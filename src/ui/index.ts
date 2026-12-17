@@ -30,5 +30,6 @@ export {
   formatDuration,
   formatInt,
   formatPercent,
+  formatSeconds,
   formatSignedSeconds,
 } from './format'

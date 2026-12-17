@@ -13,7 +13,7 @@ import { ALL_NIGHTS, resolveView, type Category, type LogRoute, type RouteMemory
 import { pullSelectionText } from './selection'
 import type { LogView } from './session'
 import { useShell } from './shellContext'
-import { displayName, totalPulls } from './texts'
+import { displayName, pullCountText, totalPulls } from './texts'
 
 export interface TopBarProps {
   route: LogRoute
@@ -52,7 +52,7 @@ export function TopBar({ route, screens, reports, view, memory, goView, setPhase
           <span className="mx-1.5 text-ink-faint">/</span>
           <span className="font-semibold text-ink">{name}</span>
         </h1>
-        {reports.length > 0 && <Pill tone="accent">{total === 1 ? '1 pull' : `${total} pulls`}</Pill>}
+        {reports.length > 0 && <Pill tone="accent">{pullCountText(total)}</Pill>}
         {liveOnScreen && (
           <Pill tone="good" dot>
             Live
