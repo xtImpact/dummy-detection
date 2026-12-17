@@ -9,7 +9,7 @@ import { playerHitsLink, replayLink } from '../app/links'
 import { useReports } from '../app/context'
 import { Card, DataTable, EmptyState, Pill, formatDamage, type Column } from '../ui'
 import { selectAvoidableRows, totalsOf, type AvoidableLike, type AvoidableRow } from './avoidable'
-import { CardColumns, Count, EmptyGroupNote, GroupTitle, PlayerCell } from './common'
+import { CardColumns, Count, EmptyGroupNote, GroupTitle, playerColumn } from './common'
 import { splitByGroups, type NightRecords, type PlayerGroup } from './records'
 
 export interface AvoidablePanelProps<R extends AvoidableLike> {
@@ -27,10 +27,10 @@ export interface AvoidablePanelProps<R extends AvoidableLike> {
 function HitsTable<R extends AvoidableLike>(props: { rows: AvoidableRow<R>[]; title: ReactNode; allNights: boolean }) {
   const totals = totalsOf(props.rows)
   const columns: Column<AvoidableRow<R>>[] = [
-    { key: 'player', header: 'Player', render: (row) => <PlayerCell who={row} /> },
-    { key: 'hits', header: 'Hits', align: 'right', render: (row) => <Count value={row.hits} tone="warn" /> },
-    { key: 'lethal', header: 'Lethal', align: 'right', render: (row) => <Count value={row.lethal} tone="bad" /> },
-    { key: 'damage', header: 'Damage', align: 'right', render: (row) => formatDamage(row.damage) },
+    playerColumn(),
+    { key: 'hits', header: 'Hits', align: 'right', sortValue: (row) => row.hits, render: (row) => <Count value={row.hits} tone="warn" /> },
+    { key: 'lethal', header: 'Lethal', align: 'right', sortValue: (row) => row.lethal, render: (row) => <Count value={row.lethal} tone="bad" /> },
+    { key: 'damage', header: 'Damage', align: 'right', sortValue: (row) => row.damage, render: (row) => formatDamage(row.damage) },
   ]
   return (
     <Card

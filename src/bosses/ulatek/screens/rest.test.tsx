@@ -27,6 +27,7 @@ import {
 import { blightInScope, blightRows, maliceInScope, p2Strip, p3Strip, selectP2Groups, wentOffBeyondLimit } from './restSelect'
 import { P2Summary, P3Summary, overviewPanels, p2Panels, p3Panels, restPullColumns } from './rest'
 import { intermissionPanels } from './p1'
+import { unsortedHeaders } from '../../../../fixtures/unsortedHeaders'
 
 const scope = (patch: Partial<Scope> = {}): Scope => ({ ...DEFAULT_SCOPE, ...patch })
 const reports = [fixtureReport]
@@ -233,6 +234,10 @@ describe('rest panels render', () => {
       expect(html.length).toBeGreaterThan(100)
     }
     expect(render(P2Summary!)).toContain('Blight Vein overlaps')
+  })
+
+  it('lets every named column sort', () => {
+    for (const panel of panels) expect(unsortedHeaders(render(panel.Panel))).toEqual([])
     expect(render(P3Summary!)).toContain('P3 boss damage')
   })
 

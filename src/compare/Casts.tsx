@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Swords } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { CastLog, CompareWindows, RaidDeaths, TopListEntry } from '../contracts/api'
 import type { Report } from '../contracts/report'
-import { Button, Card, EmptyState, Kpi, KpiGrid, LoadingLine, Note, Pill, Segmented, Spinner, Tooltip, cx } from '../ui'
+import { Button, Card, EmptyState, Kpi, KpiGrid, LoadingLine, Note, Pill, Segmented, Spinner, Tooltip, cx, useSortedRows, type Sorter } from '../ui'
 import { compareUrl, useCompare, useCompareMany, useCompareVersion, type Loaded } from './api'
 import { DrillView } from './Drill'
 import { analyzeComparison, type Comparison, type LogState, type Phase } from './logic/analysis'
@@ -415,22 +415,41 @@ function Notes(props: { comparison: Comparison; setup: CompareSetup; best: boole
   )
 }
 
+type WindowRow = Comparison['windowRows'][number]
+
+/** "you / them" cells sort by your value */
+const WINDOW_SORTERS = {
+  n: { value: (row: WindowRow) => row.n, first: 'asc' },
+  pulls: { value: (row: WindowRow) => row.pulls },
+  exposure: { value: (row: WindowRow) => row.exposure },
+  mine: { value: (row: WindowRow) => row.mine },
+  difference: { value: (row: WindowRow) => (row.theirs > 0 ? row.mine / row.theirs - 1 : null) },
+} satisfies Record<string, Sorter<WindowRow>>
+
 function WindowTable(props: { comparison: Comparison; unit: string; label: string; onPick(n: number): void }) {
   const singular = props.label.replace(/s$/, '')
+  const table = useSortedRows(props.comparison.windowRows, WINDOW_SORTERS)
+  const columns: { key: keyof typeof WINDOW_SORTERS; label: string }[] = [
+    { key: 'n', label: singular },
+    { key: 'pulls', label: 'Your pulls' },
+    { key: 'exposure', label: 'Seconds' },
+    { key: 'mine', label: `${props.unit} you / them` },
+    { key: 'difference', label: 'Difference' },
+  ]
   return (
     <Card title={`Each ${singular.toLowerCase()}`} padded={false}>
       <table className="w-full text-sm tabular-nums">
         <thead className="bg-sunken">
           <tr className="dd-caps text-left text-ink-faint">
-            <th className="px-3 py-2">{singular}</th>
-            <th className="px-3 py-2 text-right">Your pulls</th>
-            <th className="px-3 py-2 text-right">Seconds</th>
-            <th className="px-3 py-2 text-right">{props.unit} you / them</th>
-            <th className="px-3 py-2 text-right">Difference</th>
+            {columns.map((c, i) => (
+              <th key={c.key} aria-sort={table.ariaSort(c.key)} className={cx('px-3 py-2', i > 0 && 'text-right')}>
+                {table.header(c.key, c.label, i > 0 ? 'right' : 'left')}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {props.comparison.windowRows.map((row) => (
+          {table.rows.map((row) => (
             <tr key={row.n} className="cursor-pointer border-t border-line hover:bg-raised" onClick={() => props.onPick(row.n)}>
               <td className="px-3 py-1.5">{ordinal(row.n)}</td>
               <td className="px-3 py-1.5 text-right">{row.pulls}</td>
@@ -490,6 +509,23 @@ function ExpandRow(props: {
   )
 }
 
+/** "you / them" cells sort by your value; Findings does not sort */
+const CAST_SORTERS: Record<string, Sorter<AbilityRow>> = {
+  name: { value: (row) => row.name, first: 'asc' },
+  perMinute: { value: (row) => (row.kind === 'cast' ? row.mine.perMinute : null) },
+  share: { value: (row) => row.mine.share },
+  perSecond: { value: (row) => row.mine.perSecond },
+  perCast: { value: (row) => (row.kind === 'cast' && row.mine.share > 0 ? row.mine.perCast : null) },
+  overheal: { value: (row) => row.mine.overhealShare },
+}
+
+const HIT_SORTERS: Record<string, Sorter<HitRow>> = {
+  name: { value: (row) => row.name, first: 'asc' },
+  perMinute: { value: (row) => row.mine.perMinute },
+  through: { value: (row) => row.mine.through },
+  perHit: { value: (row) => row.mine.perHit },
+}
+
 function CastTable(props: TableProps & { healer: boolean; showMinor: boolean; setShowMinor(v: boolean): void }) {
   const { comparison, healer } = props
   const rows = comparison.rows
@@ -497,7 +533,16 @@ function CastTable(props: TableProps & { healer: boolean; showMinor: boolean; se
     Math.max(row.mine.share, row.theirs.share) < 0.005 && Math.max(row.mine.perMinute, row.theirs.perMinute) < 0.5 && props.open !== `cast:${row.name}`
   const hidden = rows.filter(minor).length
   const visible = props.showMinor ? rows : rows.filter((row) => !minor(row))
-  const headers = ['Ability', 'Casts / min', 'Share', 'Per second', 'Per cast', ...(healer ? ['Overheal'] : []), 'Findings']
+  const headers = [
+    { key: 'name', label: 'Ability' },
+    { key: 'perMinute', label: 'Casts / min' },
+    { key: 'share', label: 'Share' },
+    { key: 'perSecond', label: 'Per second' },
+    { key: 'perCast', label: 'Per cast' },
+    ...(healer ? [{ key: 'overheal', label: 'Overheal' }] : []),
+    { key: 'findings', label: 'Findings' },
+  ]
+  const table = useSortedRows(visible, CAST_SORTERS)
   const pct1 = (x: number) => `${(x * 100).toFixed(1)}%`
   return (
     <Card title={healer ? 'Casts and healing' : 'Casts and damage'} padded={false}>
@@ -507,14 +552,14 @@ function CastTable(props: TableProps & { healer: boolean; showMinor: boolean; se
             <tr className="dd-caps text-ink-faint">
               <th />
               {headers.map((h, i) => (
-                <th key={h} className={cx('px-2 py-2', i === 0 ? 'text-left' : 'text-right')}>
-                  {h}
+                <th key={h.key} aria-sort={table.ariaSort(h.key)} className={cx('px-2 py-2', i === 0 ? 'text-left' : 'text-right')}>
+                  {table.header(h.key, h.label, i === 0 ? 'left' : 'right')}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {visible.map((row) => {
+            {table.rows.map((row) => {
               const key = `cast:${row.name}`
               const drill = comparison.drills.get(key)
               const cast = row.kind === 'cast'
@@ -566,7 +611,14 @@ function CastTable(props: TableProps & { healer: boolean; showMinor: boolean; se
 
 function HitsTable(props: TableProps) {
   const { comparison } = props
-  const headers = ['Hit', 'Hits / min', 'Got through', 'Per hit', 'Findings']
+  const headers = [
+    { key: 'name', label: 'Hit' },
+    { key: 'perMinute', label: 'Hits / min' },
+    { key: 'through', label: 'Got through' },
+    { key: 'perHit', label: 'Per hit' },
+    { key: 'findings', label: 'Findings' },
+  ]
+  const table = useSortedRows(comparison.hits, HIT_SORTERS)
   return (
     <Card title="Hits taken" padded={false}>
       {comparison.hits.length === 0 ? (
@@ -577,14 +629,14 @@ function HitsTable(props: TableProps) {
             <tr className="dd-caps text-ink-faint">
               <th />
               {headers.map((h, i) => (
-                <th key={h} className={cx('px-2 py-2', i === 0 ? 'text-left' : 'text-right')}>
-                  {h}
+                <th key={h.key} aria-sort={table.ariaSort(h.key)} className={cx('px-2 py-2', i === 0 ? 'text-left' : 'text-right')}>
+                  {table.header(h.key, h.label, i === 0 ? 'left' : 'right')}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {comparison.hits.map((row: HitRow) => {
+            {table.rows.map((row: HitRow) => {
               const key = `hit:${row.name}`
               const drill = comparison.drills.get(key)
               const through = (x: number | null) => (x === null ? '–' : percent(x))
@@ -663,19 +715,40 @@ function SurvivalCard({ survival, theirName }: { survival: SurvivalComparison; t
   )
 }
 
+type UptimeRow = NonNullable<Comparison['uptimes']>['rows'][number]
+
+function whereText(row: UptimeRow): string {
+  return row.meta.kind === 'enemy' ? 'enemies' : row.meta.kind === 'ally' ? 'allies' : 'you'
+}
+
+const UPTIME_SORTERS: Record<string, Sorter<UptimeRow>> = {
+  name: { value: (row) => row.meta.name, first: 'asc' },
+  where: { value: whereText, first: 'asc' },
+  uptime: { value: (row) => row.mine },
+  stacks: { value: (row) => row.myStacks },
+}
+
 function UptimeCard(props: { comparison: Comparison; all: boolean; setAll(v: boolean): void; theirName: string }) {
   const ups = props.comparison.uptimes!
-  const rows = props.all ? ups.rows : ups.rows.slice(0, 15)
+  const table = useSortedRows(ups.rows, UPTIME_SORTERS)
+  const rows = props.all ? table.rows : table.rows.slice(0, 15)
+  const headers = [
+    { key: 'name', label: 'Buff or debuff' },
+    { key: 'where', label: 'Where' },
+    { key: 'uptime', label: 'Uptime' },
+    { key: 'stacks', label: 'Stacks while up' },
+  ]
   return (
     <Card title="Uptimes" padded={false}>
       {rows.length > 0 && (
         <table className="w-full text-sm tabular-nums">
           <thead className="bg-sunken">
             <tr className="dd-caps text-ink-faint">
-              <th className="px-3 py-2 text-left">Buff or debuff</th>
-              <th className="px-3 py-2 text-left">Where</th>
-              <th className="px-3 py-2 text-right">Uptime</th>
-              <th className="px-3 py-2 text-right">Stacks while up</th>
+              {headers.map((h, i) => (
+                <th key={h.key} aria-sort={table.ariaSort(h.key)} className={cx('px-3 py-2', i < 2 ? 'text-left' : 'text-right')}>
+                  {table.header(h.key, h.label, i < 2 ? 'left' : 'right')}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -687,7 +760,7 @@ function UptimeCard(props: { comparison: Comparison; all: boolean; setAll(v: boo
                     <Wowhead spell={row.meta.auraId}>{row.meta.name}</Wowhead>
                   </span>
                 </td>
-                <td className="px-3 py-1.5 text-ink-muted">{row.meta.kind === 'enemy' ? 'enemies' : row.meta.kind === 'ally' ? 'allies' : 'you'}</td>
+                <td className="px-3 py-1.5 text-ink-muted">{whereText(row)}</td>
                 <td className="px-3 py-1.5 text-right">
                   <Pair a={percent(row.mine)} b={percent(row.theirs)} />
                 </td>
@@ -726,3 +799,6 @@ function UptimeCard(props: { comparison: Comparison; all: boolean; setAll(v: boo
   )
 }
 
+
+/** for render tests */
+export { CastTable, HitsTable, UptimeCard, WindowTable }

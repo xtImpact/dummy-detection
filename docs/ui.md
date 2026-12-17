@@ -190,6 +190,24 @@ Expanded rows are remembered by `rowKey`.
 
 `sortRows(rows, value, dir)` is the same stable sort (missing values last), exported for selectors and tests.
 
+### Sorting (`sort.tsx`)
+
+Every table column that shows a value sorts when its header is clicked: give a `DataTable` column a
+`sortValue`, and use `useSortedRows` in a table that draws its own rows. Columns with only buttons or
+a chart (the Spread bars, the pin buttons) do not sort. Lists of fixed measures keep their order and
+have no sort buttons: Survival and cooldowns, the Omnium Folio rows, gear slots and stats in Compare.
+A cell showing "you / them" sorts by your value. Player columns use `playerColumn()` from `panels`
+(name, A first). The guard `fixtures/unsortedHeaders.ts` lists named headers without a sort button;
+the panel tests expect it to be empty.
+
+| Export | |
+|---|---|
+| `nextSort(current, key, first = 'desc')` | the sort after a header click: `first` on a new column, then toggles |
+| `sortBy(rows, sorters, sort)` | `rows` in that sort; the input order for none or an unknown key |
+| `useSortedRows(rows, sorters, defaultSort?)` | `{ rows, sort, header(key, label, align?), ariaSort(key) }` for hand-built tables; `header` gives the sort button when `sorters` has the key |
+| `SortButton`, `ariaSort(sort, key)` | the header button (with `data-sort-key`) and the cell's `aria-sort` |
+| `Sorter<Row>` | `{ value: (row) => SortValue, first?: SortDir }` |
+
 ## Formatting (`format.ts`)
 
 All take plain numbers; `null`, `undefined` and `NaN` give `DASH` (`'–'`). Times are **ms**, as in the report.

@@ -29,6 +29,8 @@ Panels that aggregate derived objects (collision incidents, kick sides, group ta
 
 ### 1.2 Order of records across nights
 
+Every table column that shows a value can be sorted by clicking its header (first click: largest first, but names A first and pull times, switch delays and gaps smallest first; a second click turns it round; empty values always last). The "Sort:" rules in this file give the order before any click. A "you / them" cell in Compare sorts by your value.
+
 When records of several nights are listed together, the default order is: newest night first (by log start), then pull number ascending, then `t` ascending. This is the order of every drill-down list unless a section says otherwise. Comparing player names means alphabetical order using the browser's locale comparison. A sort rule listed as "A desc, then B, then name" ends with the stated last key; if the rule has no name key, remaining ties keep the order of first appearance in the default record order.
 
 ### 1.3 Number formats
