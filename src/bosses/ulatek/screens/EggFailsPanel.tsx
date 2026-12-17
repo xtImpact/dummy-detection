@@ -265,10 +265,14 @@ function StandingPills(props: { report: Item<unknown>['report']; regular: boolea
 }
 
 function CollisionList(props: { incidents: CollisionIncident[]; night: boolean; roundLabel: string | null }) {
+  // the incidents come in the default order (night, pull, time), which "Pull and time" sorts by
+  const order = new Map(props.incidents.map((incident, index) => [incident, index]))
   const columns: Column<CollisionIncident>[] = [
     {
       key: 'when',
       header: 'Pull and time',
+      sortValue: (i) => order.get(i),
+      sortFirst: 'asc',
       render: (i) => (
         <MomentLine
           report={i.first.report}
@@ -282,6 +286,8 @@ function CollisionList(props: { incidents: CollisionIncident[]; night: boolean; 
     {
       key: 'players',
       header: 'Players',
+      sortValue: (i) => i.participants.map((p) => p.name).join(', '),
+      sortFirst: 'asc',
       render: (i) => (
         <span className="inline-flex flex-wrap items-center gap-1.5">
           {i.participants.map((p, k) => (
@@ -308,6 +314,7 @@ function CollisionList(props: { incidents: CollisionIncident[]; night: boolean; 
     {
       key: 'status',
       header: 'Status',
+      sortValue: (i) => (i.lethal ? 1 : 0),
       render: (i) => (i.lethal ? <Pill size="sm" tone="bad">lethal</Pill> : <Pill size="sm" tone="warn">survived</Pill>),
     },
   ]

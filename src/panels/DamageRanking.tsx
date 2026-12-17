@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react'
 import { Card, DataTable, Pill, formatDamage, formatDuration, formatPercent, type Column } from '../ui'
-import { CardColumns, Count, EmptyGroupNote, GroupTitle, PlayerCell } from './common'
+import { CardColumns, Count, EmptyGroupNote, GroupTitle, playerColumn } from './common'
 import { selectDamageRanking, type RankedPull, type RankingRow } from './ranking'
 import { countRecords, pullsText, splitByGroups, type NightRecords, type PlayerGroup } from './records'
 
@@ -21,15 +21,16 @@ export interface DamageRankingProps {
 
 function RankingTable(props: { rows: RankingRow[]; title: ReactNode; pill: ReactNode; pullsHeader: string }) {
   const columns: Column<RankingRow>[] = [
-    { key: 'player', header: 'Player', render: (row) => <PlayerCell who={row} /> },
-    { key: 'pulls', header: props.pullsHeader, align: 'right', render: (row) => <Count value={row.pulls} /> },
+    playerColumn(),
+    { key: 'pulls', header: props.pullsHeader, align: 'right', sortValue: (row) => row.pulls, render: (row) => <Count value={row.pulls} /> },
     {
       key: 'total',
       header: 'Total',
       align: 'right',
+      sortValue: (row) => row.total,
       render: (row) => <span className="font-semibold text-ink">{formatDamage(row.total)}</span>,
     },
-    { key: 'average', header: 'Per pull', align: 'right', render: (row) => formatDamage(row.average) },
+    { key: 'average', header: 'Per pull', align: 'right', sortValue: (row) => row.average, render: (row) => formatDamage(row.average) },
   ]
   // Warden records carry each player's time alive; then DPS counts only the time alive
   if (props.rows.some((row) => row.alive)) {
@@ -38,12 +39,14 @@ function RankingTable(props: { rows: RankingRow[]; title: ReactNode; pill: React
         key: 'dps',
         header: 'DPS alive',
         align: 'right',
+        sortValue: (row) => row.alive?.dps,
         render: (row) => (row.alive ? formatDamage(row.alive.dps) : '—'),
       },
       {
         key: 'share',
         header: 'Alive',
         align: 'right',
+        sortValue: (row) => row.alive?.share,
         render: (row) =>
           row.alive ? (
             <span

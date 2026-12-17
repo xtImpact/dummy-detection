@@ -12,7 +12,7 @@ import {
   EmptyGroupNote,
   GroupTitle,
   KickPanel,
-  PlayerCell,
+  playerColumn,
   deathLimitText,
   flatten,
   splitByGroups,
@@ -71,12 +71,14 @@ export function P2Summary() {
 function BlightTable(props: { rows: BlightRow[]; title: ReactNode; night: boolean }) {
   const total = props.rows.reduce((sum, row) => sum + row.overlaps, 0)
   const columns: Column<BlightRow>[] = [
-    { key: 'player', header: 'Broke too early', render: (row) => <PlayerCell who={row} /> },
-    { key: 'overlaps', header: 'Overlaps', align: 'right', render: (row) => <Count value={row.overlaps} tone="bad" /> },
+    playerColumn('Broke too early'),
+    { key: 'overlaps', header: 'Overlaps', align: 'right', sortValue: (row) => row.overlaps, render: (row) => <Count value={row.overlaps} tone="bad" /> },
     {
       key: 'gap',
       header: 'Shortest gap',
       align: 'right',
+      sortValue: (row) => row.shortestGapMs,
+      sortFirst: 'asc',
       render: (row) => `${(row.shortestGapMs / 1000).toFixed(2)} s`,
     },
   ]

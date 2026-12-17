@@ -9,7 +9,7 @@ import { playerHitsLink, replayLink, wentOffLink } from '../app/links'
 import { useReports } from '../app/context'
 import type { InterruptRecord } from '../engine/kit'
 import { Card, DataTable, EmptyState, Note, Pill, formatDamage, type Column } from '../ui'
-import { CardColumns, Count, GroupTitle, PlayerCell } from './common'
+import { CardColumns, Count, GroupTitle, playerColumn } from './common'
 import { selectKicks, sideLabel, type KickChances, type KickSideSummary } from './kicks'
 import type { NightRecords, PlayerGroup } from './records'
 
@@ -37,8 +37,8 @@ function sideTitle(side: KickSideSummary) {
 function SideTable(props: { side: KickSideSummary }) {
   const { side } = props
   const columns: Column<KickChances>[] = [
-    { key: 'player', header: 'Player', render: (row) => <PlayerCell who={row} /> },
-    { key: 'kicked', header: 'Kicked', align: 'right', render: (row) => <Count value={row.kicked} tone="good" /> },
+    playerColumn(),
+    { key: 'kicked', header: 'Kicked', align: 'right', sortValue: (row) => row.kicked, render: (row) => <Count value={row.kicked} tone="good" /> },
   ]
   if (side.wentOff > 0) {
     columns.push({
@@ -46,12 +46,14 @@ function SideTable(props: { side: KickSideSummary }) {
       header: 'Ready, not used',
       hint: 'Casts that went off while this player had a kick ready',
       align: 'right',
+      sortValue: (row) => row.readyNotKicked,
       render: (row) => <Count value={row.readyNotKicked} tone="bad" />,
     })
   }
   columns.push({
     key: 'pulls',
     header: 'Pulls',
+    sortValue: (row) => row.pulls.length,
     render: (row) => <span className="text-ink-muted">{row.pulls.map((n) => `Pull ${n}`).join(', ')}</span>,
   })
   return (

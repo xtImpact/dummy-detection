@@ -1,15 +1,10 @@
 import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
+import { ariaSort, nextSort, SortButton, sortRows, type SortDir, type SortState, type SortValue } from './sort'
 import { Tooltip } from './Tooltip'
 import { cx, type Tone } from './tone'
 
-export type SortDir = 'asc' | 'desc'
-export interface SortState {
-  key: string
-  dir: SortDir
-}
-
-export type SortValue = number | string | null | undefined
+export { sortRows, type SortDir, type SortState, type SortValue }
 
 export interface Column<Row> {
   /** unique; used by sorting */
@@ -59,26 +54,6 @@ const rowToneClass: Record<Tone, string> = {
   accent: 'bg-accent/8 [&>td:first-child]:shadow-[inset_2px_0_0] [&>td:first-child]:shadow-accent',
 }
 
-/** Compares sort values; null/undefined are handled by the caller. */
-function compareValues(a: number | string, b: number | string): number {
-  if (typeof a === 'number' && typeof b === 'number') return a - b
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
-}
-
-/** Stable sort with null/undefined last regardless of direction. Exported for tests and selectors. */
-export function sortRows<Row>(rows: readonly Row[], value: (row: Row) => SortValue, dir: SortDir): Row[] {
-  const sign = dir === 'asc' ? 1 : -1
-  return rows
-    .map((row, index) => ({ row, index, v: value(row) }))
-    .sort((x, y) => {
-      const xMissing = x.v === null || x.v === undefined || (typeof x.v === 'number' && Number.isNaN(x.v))
-      const yMissing = y.v === null || y.v === undefined || (typeof y.v === 'number' && Number.isNaN(y.v))
-      if (xMissing || yMissing) return xMissing === yMissing ? x.index - y.index : xMissing ? 1 : -1
-      return sign * compareValues(x.v as number | string, y.v as number | string) || x.index - y.index
-    })
-    .map((e) => e.row)
-}
-
 export function DataTable<Row>({
   columns,
   rows,
@@ -107,10 +82,7 @@ export function DataTable<Row>({
   }, [rows, columns, sort])
 
   const clickHeader = (column: Column<Row>) => {
-    const next: SortState =
-      sort?.key === column.key
-        ? { key: column.key, dir: sort.dir === 'asc' ? 'desc' : 'asc' }
-        : { key: column.key, dir: column.sortFirst ?? 'desc' }
+    const next = nextSort(sort, column.key, column.sortFirst)
     setSort(next)
     onSortChange?.(next)
   }
@@ -136,8 +108,6 @@ export function DataTable<Row>({
             {columns.map((column) => {
               const align = column.align ?? 'left'
               const sortable = column.sortValue != null
-              const active = sort?.key === column.key
-              const ArrowIcon = active && sort.dir === 'asc' ? ArrowUp : ArrowDown
               const label = column.hint ? <Tooltip content={column.hint}><span className="cursor-help border-b border-dotted border-ink-faint/60">{column.header}</span></Tooltip> : column.header
               return (
                 <th
@@ -145,21 +115,12 @@ export function DataTable<Row>({
                   scope="col"
                   className={alignClass[align]}
                   style={{ width: column.width }}
-                  aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
+                  aria-sort={ariaSort(sort, column.key)}
                 >
                   {sortable ? (
-                    <button
-                      type="button"
-                      onClick={() => clickHeader(column)}
-                      className={cx(
-                        'group inline-flex items-center gap-1 uppercase tracking-[inherit] transition-colors hover:text-ink',
-                        align === 'right' && 'flex-row-reverse',
-                        active && 'text-ink',
-                      )}
-                    >
+                    <SortButton columnKey={column.key} sort={sort} align={align} onClick={() => clickHeader(column)}>
                       {label}
-                      <ArrowIcon size={12} className={cx('shrink-0', active ? 'text-accent' : 'opacity-0 group-hover:opacity-50')} />
-                    </button>
+                    </SortButton>
                   ) : (
                     label
                   )}

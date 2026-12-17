@@ -11,6 +11,7 @@ export {
   type SortState,
   type SortValue,
 } from './DataTable'
+export { SortButton, ariaSort, nextSort, sortBy, useSortedRows, type Sorter } from './sort'
 export { InlineBar, type InlineBarProps } from './InlineBar'
 export { EmptyState, type EmptyStateProps } from './EmptyState'
 export { Note, type NoteProps, type NoteTone } from './Note'

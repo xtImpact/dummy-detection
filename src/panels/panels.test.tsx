@@ -156,6 +156,8 @@ describe('generic panels render', () => {
   const malice = fixtureReport.mechanics.maliceInterrupts as InterruptRecord[]
   const render = (node: ReactNode) =>
     renderToString(<PanelProviders reports={[fixtureReport]}>{node}</PanelProviders>)
+  /** the columns that can be sorted, from their header buttons, once each */
+  const sortKeys = (html: string) => [...new Set([...html.matchAll(/data-sort-key="([^"]+)"/g)].map((m) => m[1]))]
 
   it('KickPanel', () => {
     const html = render(
@@ -163,6 +165,7 @@ describe('generic panels render', () => {
     )
     expect(html).toContain('Brakka')
     expect(html).toContain('went off')
+    expect(sortKeys(html)).toEqual(['player', 'kicked', 'ready', 'pulls'])
     expect(render(<KickPanel abilityName="Malice" nights={[]} wentOffBeyondLimit={0} damageAbilityId={null} />)).toContain(
       'No Malice in scope',
     )
@@ -172,6 +175,7 @@ describe('generic panels render', () => {
     const hits = fixtureReport.mechanics.p2Avoidable as never[]
     const html = render(<AvoidablePanel nights={[{ report: fixtureReport, records: hits }]} title="Raid" emptyTitle="Nothing" emptyText="none" />)
     expect(html).toContain('Oduya')
+    expect(sortKeys(html)).toEqual(['player', 'hits', 'lethal', 'damage'])
     expect(render(<AvoidablePanel nights={[]} title="Raid" emptyTitle="Nothing here" emptyText="none" />)).toContain('Nothing here')
   })
 
@@ -181,6 +185,7 @@ describe('generic panels render', () => {
     expect(html).toContain('Burn')
     expect(html).toContain('Quillon')
     expect(html).not.toContain('DPS alive')
+    expect(sortKeys(html)).toEqual(['player', 'pulls', 'total', 'average'])
   })
 
   it('DamageRanking with time alive shows DPS while alive and the share alive', () => {
@@ -194,5 +199,6 @@ describe('generic panels render', () => {
     expect(html).toContain('DPS alive')
     expect(html).toContain('>27k<')
     expect(html).toContain('75%')
+    expect(sortKeys(html)).toEqual(['player', 'pulls', 'total', 'average', 'dps', 'share'])
   })
 })

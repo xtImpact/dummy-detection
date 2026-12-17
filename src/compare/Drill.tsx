@@ -87,6 +87,8 @@ export function DrillView({ drill, comparison, specKey, theirName, pullName }: D
     {
       key: 'aura',
       header: 'Buff or debuff',
+      sortValue: (row) => meta(row.identity)?.name ?? row.identity,
+      sortFirst: 'asc',
       render: (row) => {
         const m = meta(row.identity)
         return (
@@ -115,12 +117,14 @@ export function DrillView({ drill, comparison, specKey, theirName, pullName }: D
       key: 'up',
       header: 'Up at the moment',
       align: 'right',
+      sortValue: (row) => row.comparison.mine.upShare,
       render: (row) => <Pair a={percent(row.comparison.mine.upShare)} b={percent(row.comparison.theirs.upShare)} />,
     },
     {
       key: 'stacks',
       header: 'Stacks',
       align: 'right',
+      sortValue: (row) => (row.comparison.maxStacks > 1 ? row.comparison.mine.stackMean : null),
       render: (row) =>
         row.comparison.maxStacks > 1 ? (
           <Pair a={row.comparison.mine.stackMean?.toFixed(1) ?? '–'} b={row.comparison.theirs.stackMean?.toFixed(1) ?? '–'} />
@@ -135,6 +139,7 @@ export function DrillView({ drill, comparison, specKey, theirName, pullName }: D
       key: 'n',
       header: hits ? 'Hits' : 'Casts',
       align: 'right',
+      sortValue: (row) => row.comparison.mine.n,
       render: (row) => <Pair a={String(row.comparison.mine.n)} b={String(Math.round(row.comparison.theirs.nEff))} />,
     },
     {

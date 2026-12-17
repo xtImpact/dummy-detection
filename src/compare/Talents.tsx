@@ -133,6 +133,9 @@ function TalentsBody({ setup }: { setup: ReturnType<typeof useCompareSetup> }) {
     {
       key: 'kind',
       header: 'Difference',
+      // most take it, few take it, other points
+      sortValue: (d) => Object.keys(KIND).indexOf(d.kind),
+      sortFirst: 'asc',
       render: (d) => (
         <Pill size="sm" tone={KIND[d.kind].tone}>
           {mate ? (d.kind === 'missing' ? `${mate.name} takes it` : d.kind === 'unusual' ? `${mate.name} does not` : 'Other points') : KIND[d.kind].label}

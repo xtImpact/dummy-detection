@@ -6,6 +6,7 @@ import { PanelProviders } from '../../../app/context'
 import type { Scope } from '../../../contracts/scope'
 import { PANEL_SLUG } from '../definition'
 import { intermissionPanels, p1Panels, p1PullColumns } from './p1'
+import { unsortedHeaders } from '../../../../fixtures/unsortedHeaders'
 
 const render = (Panel: ComponentType, scope: Partial<Scope> = {}) =>
   renderToString(
@@ -22,6 +23,12 @@ describe('P1 screens', () => {
     expect(p1Panels.map((p) => p.slug)).toEqual([PANEL_SLUG.eggFails, PANEL_SLUG.waveFails, PANEL_SLUG.tankFails, PANEL_SLUG.soaks])
     expect(intermissionPanels.map((p) => p.slug)).toEqual([PANEL_SLUG.soaks])
     expect(p1PullColumns.map((c) => c.id)).toEqual(['eggFails', 'tankFails'])
+  })
+
+  it('lets every named column sort', () => {
+    for (const panel of [...p1Panels, ...intermissionPanels]) {
+      expect(unsortedHeaders(render(panel.Panel, { maxDeaths: null, stopAtCalledWipe: false }))).toEqual([])
+    }
   })
 
   it('Egg Fails renders, and its empty state', () => {

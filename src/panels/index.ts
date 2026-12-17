@@ -21,4 +21,4 @@ export {
   type PlayerGroup,
   type PlayerRef,
 } from './records'
-export { CardColumns, Count, EmptyGroupNote, GroupTitle, PlayerCell } from './common'
+export { CardColumns, Count, EmptyGroupNote, GroupTitle, PlayerCell, playerColumn, playerSortName } from './common'

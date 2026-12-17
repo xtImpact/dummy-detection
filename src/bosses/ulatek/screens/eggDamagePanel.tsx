@@ -4,7 +4,7 @@ import { Clock, Egg, Flame, Timer } from 'lucide-react'
 import { useReports, useScope } from '../../../app/context'
 import { addDamageLink, replayLink } from '../../../app/links'
 import { MomentLine } from '../../../app/pieces'
-import { Count, PlayerCell, pullsText } from '../../../panels'
+import { Count, playerColumn, pullsText } from '../../../panels'
 import { Card, DataTable, EmptyState, Kpi, KpiGrid, Note, Pill, Segmented, formatDamage, type Column, type Tone } from '../../../ui'
 import { PHASE, PHASES } from '../definition'
 import {
@@ -50,11 +50,11 @@ function EntryLine(props: { entry: EggPullEntry; night: boolean }) {
 
 function PlayerTable(props: { rows: EggPlayerRow[]; night: boolean }) {
   const columns: Column<EggPlayerRow>[] = [
-    { key: 'player', header: 'Player', render: (row) => <PlayerCell who={row} /> },
-    { key: 'hit', header: 'Eggs hit', align: 'right', render: (row) => <Count value={row.eggsHit} /> },
-    { key: 'of', header: 'Of eggs', align: 'right', render: (row) => `${row.ofEggs}%` },
-    { key: 'damage', header: 'Damage', align: 'right', render: (row) => formatDamage(row.damage) },
-    { key: 'perPull', header: 'Per pull', align: 'right', render: (row) => formatDamage(row.averagePerPull) },
+    playerColumn(),
+    { key: 'hit', header: 'Eggs hit', align: 'right', sortValue: (row) => row.eggsHit, render: (row) => <Count value={row.eggsHit} /> },
+    { key: 'of', header: 'Of eggs', align: 'right', sortValue: (row) => row.ofEggs, render: (row) => `${row.ofEggs}%` },
+    { key: 'damage', header: 'Damage', align: 'right', sortValue: (row) => row.damage, render: (row) => formatDamage(row.damage) },
+    { key: 'perPull', header: 'Per pull', align: 'right', sortValue: (row) => row.averagePerPull, render: (row) => formatDamage(row.averagePerPull) },
   ]
   return (
     <DataTable

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { fixtureReport } from '../../fixtures/index'
+import { unsortedHeaders } from '../../fixtures/unsortedHeaders'
 import { PanelProviders } from '../app/context'
 import { screensOf } from '../bosses/screens'
 import type { Scope } from '../contracts/scope'
@@ -39,5 +40,9 @@ describe('generic Overview panels render from the fixture', () => {
     expect(html).toContain('Mirelle')
     expect(html).toContain('Tank hits')
     expect(render(Healers, { pulls: [99] })).toContain('No low-health moment in scope')
+  })
+
+  it('lets every named column sort', () => {
+    for (const Panel of [Pulls, Defensives, Healers]) expect(unsortedHeaders(render(Panel))).toEqual([])
   })
 })

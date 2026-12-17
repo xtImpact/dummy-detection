@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { ChevronDown, ChevronRight, Clock, Heart as HeartIcon, Percent, Swords } from 'lucide-react'
 import { useReports, useScope } from '../../../app/context'
 import { raidDamageLink, replayLink } from '../../../app/links'
-import { abilityLabel, MomentLine, PlayerLabel } from '../../../app/pieces'
-import { Count, PlayerCell } from '../../../panels'
+import { abilityLabel, MomentLine, PlayerLabel, playerOf } from '../../../app/pieces'
+import { Count, playerColumn } from '../../../panels'
 import {
   Card,
   DataTable,
@@ -148,34 +148,38 @@ function EntryLine(props: { entry: HeartEntry; night: boolean }) {
 
 function PlayerRanking(props: { rows: HeartRankRow[]; night: boolean }) {
   const columns: Column<HeartRankRow>[] = [
-    { key: 'player', header: 'Player', render: (row) => <PlayerCell who={row} /> },
-    { key: 'windows', header: 'Windows', align: 'right', render: (row) => <Count value={row.windows} /> },
-    { key: 'delay', header: 'Avg switch', align: 'right', render: (row) => <DelayCell row={row} /> },
-    { key: 'heart', header: 'Heart (2×)', align: 'right', render: (row) => formatDamage(row.heart) },
-    { key: 'raw', header: 'Raw heart', align: 'right', render: (row) => formatDamage(row.rawHeart) },
-    { key: 'boss', header: 'Boss (1×)', align: 'right', render: (row) => formatDamage(row.boss) },
+    playerColumn(),
+    { key: 'windows', header: 'Windows', align: 'right', sortValue: (row) => row.windows, render: (row) => <Count value={row.windows} /> },
+    { key: 'delay', header: 'Avg switch', align: 'right', sortValue: (row) => row.averageDelayMs, sortFirst: 'asc', render: (row) => <DelayCell row={row} /> },
+    { key: 'heart', header: 'Heart (2×)', align: 'right', sortValue: (row) => row.heart, render: (row) => formatDamage(row.heart) },
+    { key: 'raw', header: 'Raw heart', align: 'right', sortValue: (row) => row.rawHeart, render: (row) => formatDamage(row.rawHeart) },
+    { key: 'boss', header: 'Boss (1×)', align: 'right', sortValue: (row) => row.boss, render: (row) => formatDamage(row.boss) },
     {
       key: 'total',
       header: 'Total',
       align: 'right',
+      sortValue: (row) => row.total,
       render: (row) => <span className="font-semibold text-ink">{formatDamage(row.total)}</span>,
     },
     {
       key: 'perWindow',
       header: 'Per window',
       align: 'right',
+      sortValue: (row) => row.averagePerWindow,
       render: (row) => <span className="text-info">{formatDamage(row.averagePerWindow)}</span>,
     },
     {
       key: 'share',
       header: 'Heart share',
       align: 'right',
+      sortValue: (row) => row.heartShare,
       render: (row) => <span className={toneText[heartShareTone(row.heartShare)]}>{formatPercent(row.heartShare)}</span>,
     },
     {
       key: 'other',
       header: 'Debris / adds',
       align: 'right',
+      sortValue: (row) => row.other,
       render: (row) => (
         <span className="inline-flex items-center justify-end gap-1.5">
           {row.debrisHits > 0 && (
@@ -218,6 +222,8 @@ function WindowPlayers(props: { item: WindowInScope }) {
     {
       key: 'player',
       header: 'Player',
+      sortValue: (entry) => playerOf(report, entry.row.player)?.name ?? '',
+      sortFirst: 'asc',
       render: (entry) => (
         <span className="inline-flex flex-wrap items-center gap-1.5">
           <PlayerLabel report={report} id={entry.row.player} />
@@ -225,15 +231,16 @@ function WindowPlayers(props: { item: WindowInScope }) {
         </span>
       ),
     },
-    { key: 'switch', header: 'Switch and first spell', render: (entry) => <SwitchFacts entry={entry} /> },
-    { key: 'heart', header: 'Heart (2×)', align: 'right', render: (entry) => formatDamage(entry.row.heart) },
-    { key: 'boss', header: 'Boss (1×)', align: 'right', render: (entry) => formatDamage(entry.row.boss) },
-    { key: 'total', header: 'Total', align: 'right', render: (entry) => formatDamage(entry.row.effective) },
-    { key: 'share', header: 'Heart share', align: 'right', render: (entry) => formatPercent(entry.row.heartShare) },
+    { key: 'switch', header: 'Switch and first spell', sortValue: (entry) => entry.row.switch?.delayMs, sortFirst: 'asc', render: (entry) => <SwitchFacts entry={entry} /> },
+    { key: 'heart', header: 'Heart (2×)', align: 'right', sortValue: (entry) => entry.row.heart, render: (entry) => formatDamage(entry.row.heart) },
+    { key: 'boss', header: 'Boss (1×)', align: 'right', sortValue: (entry) => entry.row.boss, render: (entry) => formatDamage(entry.row.boss) },
+    { key: 'total', header: 'Total', align: 'right', sortValue: (entry) => entry.row.effective, render: (entry) => formatDamage(entry.row.effective) },
+    { key: 'share', header: 'Heart share', align: 'right', sortValue: (entry) => entry.row.heartShare, render: (entry) => formatPercent(entry.row.heartShare) },
     {
       key: 'other',
       header: 'Other targets',
       align: 'right',
+      sortValue: (entry) => entry.row.other,
       render: (entry) => (entry.row.other > 0 ? formatDamage(entry.row.other) : <span className="text-ink-faint">–</span>),
     },
   ]

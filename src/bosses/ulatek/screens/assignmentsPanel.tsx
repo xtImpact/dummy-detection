@@ -217,7 +217,7 @@ function SidesCard(props: { assignments: Assignments; reports: ReturnType<typeof
   const sideLabel = (row: SideRow) => (row.assigned === null ? 'not in the note' : check.labels[row.assigned])
   const columns: Column<SideRow>[] = [
     { key: 'player', header: 'Player', sortValue: (r) => r.name, sortFirst: 'asc', render: (r) => <NameChip name={r.name} playerClass={r.playerClass} /> },
-    { key: 'assigned', header: 'Assigned', render: (r) => <span className={r.assigned === null ? 'text-ink-faint' : 'text-ink'}>{sideLabel(r)}</span> },
+    { key: 'assigned', header: 'Assigned', sortValue: (r) => sideLabel(r), sortFirst: 'asc', render: (r) => <span className={r.assigned === null ? 'text-ink-faint' : 'text-ink'}>{sideLabel(r)}</span> },
     { key: 'right', header: 'Right side', align: 'right', sortValue: (r) => r.right, render: (r) => (r.assigned === null ? <span className="text-ink-faint">—</span> : <span className="text-good">{r.right}</span>) },
     {
       key: 'wrong',
@@ -278,6 +278,7 @@ function EggCard(props: { check: EggCheck; title: string; night: boolean }) {
     {
       key: 'assigned',
       header: 'Assigned',
+      sortValue: (r) => (r.assigned ? 1 : 0),
       render: (r) => (r.assigned ? <span className="text-ink">yes</span> : <Pill size="sm" tone="warn">not assigned</Pill>),
     },
     { key: 'carried', header: 'Carried', align: 'right', sortValue: (r) => r.carried, render: (r) => <span className="text-good">{r.carried}</span> },
