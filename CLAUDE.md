@@ -5,8 +5,10 @@ player, who failed which mechanic, who sat on their defensives, how healers reac
 compare with top players of their spec. It runs locally on the Vite dev server, or hosted behind one
 shared password (Docker + Caddy, `docs/hosting.md`).
 
-See [README.md](README.md) for use and set-up, and [claude-skills.md](claude-skills.md) for the
-project skills.
+See [README.md](README.md) for use and set-up, [claude-skills.md](claude-skills.md) for the project
+skills, and [claude-harness.md](claude-harness.md) for the role harness (orchestrator, architect,
+log analyst, workers, reviewer, tester, UI checker, clean-room auditor, docs keeper; start it with
+`/orchestrate`).
 
 ## Commands
 

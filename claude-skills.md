@@ -10,6 +10,7 @@ so every Claude Code session opened in this folder has them. You can also call o
 | [add-mechanic](.claude/skills/add-mechanic/SKILL.md) | Tracking something new in a fight (avoidable hits, kicks, add damage, any fail check), adding a panel or a pull-table column, or adding a boss | `SKILL.md` |
 | [find-log-ids](.claude/skills/find-log-ids/SKILL.md) | Finding spell, debuff and NPC numbers and phase numbers in a log for `definition.ts` and the specs; checking why a mechanic finds nothing | `SKILL.md`, `scripts/find-log-ids.mjs` |
 | [release](.claude/skills/release/SKILL.md) | Making a release: version, tag, the Release run, the published image | `SKILL.md`, `scripts/preflight.mjs` |
+| [orchestrate](.claude/skills/orchestrate/SKILL.md) | Running a change through the role harness (architect, workers, reviewer, tester and the other roles) with this session as orchestrator; only when you ask for it. See [claude-harness.md](claude-harness.md) | `SKILL.md` |
 | [patch-update](.claude/skills/patch-update/SKILL.md) | After a game patch or SimulationCraft update: moving the pinned commit, regenerating the Compare rules, new specs, catalog ids | `SKILL.md`, `scripts/check-simc.mjs`, `scripts/catalog-check.mjs` |
 
 ## add-mechanic
@@ -81,7 +82,9 @@ Brings the Compare rules and the class catalog up to date after a patch:
 A skill is a folder in `.claude/skills/` with a `SKILL.md`: front matter with `name` and a
 `description` that says when to use it, then the instructions. Scripts and longer references go next
 to it. Keep the description specific: it is all Claude sees when it decides whether to load the skill.
-The rest of `.claude/` (local settings, `launch.json`) stays out of git; only `.claude/skills/` is tracked.
+Tracked in git: `.claude/skills/`, and the role harness (`.claude/agents/`, `.claude/harness/`,
+`.claude/settings.json`, see [claude-harness.md](claude-harness.md)). The rest of `.claude/` (local
+settings, `launch.json`, the harness board) stays out of git.
 
 Ideas for later skills:
 

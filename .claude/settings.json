@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task|SendMessage|SubagentHandback|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/harness/hook.mjs", "pre-tool"], "timeout": 15 }]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "architect|log-analyst|worker|reviewer|tester|ui-checker|clean-room-auditor|docs-keeper",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/harness/hook.mjs", "subagent-start"], "timeout": 15 }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "architect|log-analyst|worker|reviewer|tester|ui-checker|clean-room-auditor|docs-keeper",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/harness/hook.mjs", "subagent-stop"], "timeout": 15 }]
+      }
+    ],
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/harness/hook.mjs", "session-start"], "timeout": 15 }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/harness/hook.mjs", "prompt"], "timeout": 15 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/harness/hook.mjs", "stop"], "timeout": 15 }] }
+    ]
+  }
+}
