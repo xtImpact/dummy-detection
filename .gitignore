@@ -16,6 +16,10 @@ dist-server/
 .DS_Store
 Thumbs.db
 
-# Local editor/agent settings; the project skills are shared (claude-skills.md)
+# Local editor/agent settings. Shared: the project skills (claude-skills.md) and the role
+# harness (claude-harness.md); its board (.claude/board/) stays local.
 /.claude/*
 !/.claude/skills/
+!/.claude/agents/
+!/.claude/harness/
+!/.claude/settings.json
