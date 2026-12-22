@@ -11,7 +11,7 @@ import { SIMC_CLASSES } from './classes.ts'
 import { generateRules } from './generate.ts'
 
 /** Pinned commit of the `midnight` branch (rulings compare 4). Change it to update the rules. */
-export const SIMC_COMMIT = '1b05a8134b08ca7ca6eb504fb2b7c8676ed0ce3c'
+export const SIMC_COMMIT = 'daf8a6c74221c9e67d0d8e9a43a8a86cefb19988'
 const SOURCE = `https://raw.githubusercontent.com/simulationcraft/simc/${SIMC_COMMIT}/`
 
 const root = resolve(import.meta.dirname, '..', '..')

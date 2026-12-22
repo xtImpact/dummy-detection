@@ -7,7 +7,7 @@ import type { ClassRules, MitigationData } from './types'
 export type { ClassRules, MitigationData, SpecRules } from './types'
 
 /** The SimulationCraft commit the data was generated from (also in every data file). */
-export const SIMC_COMMIT = '1b05a8134b08ca7ca6eb504fb2b7c8676ed0ce3c'
+export const SIMC_COMMIT = 'daf8a6c74221c9e67d0d8e9a43a8a86cefb19988'
 
 const files = import.meta.glob<unknown>('./data/*.json', { import: 'default' })
 
