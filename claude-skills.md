@@ -57,7 +57,8 @@ Makes a release the way `docs/hosting.md` describes, with checks around it:
 2. Runs the type check, tests and both builds locally.
 3. Picks `patch` or `minor` from the commits and asks you before tagging, since a release
    updates every hosted server within 15 minutes.
-4. `npm version <bump> -m "Release %s"` and `git push --follow-tags`.
+4. `npm version <bump> -m "Release %s"` on a `release/X.Y.Z` branch, a pull request that you merge with a
+   merge commit, then `git push origin vX.Y.Z`.
 5. Follows the Release run with `gh`, then reports the Release page and the image tag. If the
    run fails, it fixes forward with the next version instead of moving the tag.
 

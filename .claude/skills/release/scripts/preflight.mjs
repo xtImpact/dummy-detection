@@ -31,7 +31,7 @@ const fetched = git('fetch', '--quiet', '--tags', 'origin')
 if (!fetched.ok) notes.push(`Could not fetch from origin: ${fetched.out}`)
 const [behind, ahead] = (git('rev-list', '--left-right', '--count', 'origin/main...HEAD').out || '0 0').split(/\s+/).map(Number)
 if (behind > 0) problems.push(`main is ${behind} commit(s) behind origin/main (merged pull requests?): run git pull first.`)
-if (ahead > 0) notes.push(`${ahead} local commit(s) not on GitHub yet; git push --follow-tags sends them with the release.`)
+if (ahead > 0) problems.push(`${ahead} local commit(s) not on GitHub yet: main takes changes only through a pull request, so merge them that way first.`)
 
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version
 const lastTag = git('describe', '--tags', '--abbrev=0', '--match', 'v*.*.*').out
