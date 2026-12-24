@@ -66,7 +66,14 @@ page, say so before tagging. Pushed commits are not rewritten.
 
 Show the user the version and the list, and get their go-ahead.
 
-## 3. Tag and push
+## 3. Version commit, pull request, tag
+
+GitHub accepts changes to `main` only through a pull request, so the version commit gets a branch.
+The tag stays on this computer until that pull request is merged: pushing it is what releases.
+
+```powershell
+git switch -c release/X.Y.Z
+```
 
 ```powershell
 npm version patch -m "Release %s"
@@ -76,11 +83,30 @@ npm version patch -m "Release %s"
 "Release X.Y.Z" and makes the tag `vX.Y.Z`. The workflow fails if the tag and `package.json`
 disagree, so always tag with `npm version`, never with `git tag` by hand.
 
+Push the branch without the tag (no `--follow-tags`), and open the pull request:
+
 ```powershell
-git push --follow-tags
+git push -u origin release/X.Y.Z
 ```
 
-This sends the commit and the tag. The tag starts the Release run.
+```powershell
+gh pr create --base main --title "Release X.Y.Z" --body "Version bump for X.Y.Z. Merge with a merge commit."
+```
+
+The user merges it, with **Create a merge commit**. Squash and rebase make a new commit, which
+leaves the tagged one outside `main`. If that happened, stop and ask before pushing the tag.
+
+After the merge, check that the tagged commit is part of `main` (exit code 0), then push the tag:
+
+```powershell
+git fetch origin; git merge-base --is-ancestor vX.Y.Z origin/main; $LASTEXITCODE
+```
+
+```powershell
+git push origin vX.Y.Z
+```
+
+The tag starts the Release run. Go back to `main` with `git switch main` and `git pull`.
 
 ## 4. Follow the run
 

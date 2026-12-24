@@ -254,19 +254,31 @@ as on your own computer.
 
 ## Making a release (on your PC)
 
-A release publishes a new app image, and every server with automatic updates switches to it. In
-PowerShell in the Dummy Detector folder, with all changes committed:
+A release publishes a new app image, and every server with automatic updates switches to it.
+`main` on GitHub takes changes only through a pull request, so the new version number goes there
+that way first. In PowerShell in the Dummy Detector folder, on an up-to-date `main` with all
+changes merged, make a branch named after the new version:
+
+```powershell
+git switch -c release/0.1.1
+```
 
 ```powershell
 npm version patch -m "Release %s"
 ```
 
 Use `patch` for fixes (0.1.0 → 0.1.1) and `minor` for new features (0.1.1 → 0.2.0). It writes
-the new version into `package.json`, commits that and tags it `v0.1.1`. Then send the commit and
-the tag to GitHub:
+the new version into `package.json`, commits that and tags it `v0.1.1`. Send the branch to GitHub:
 
 ```powershell
-git push --follow-tags
+git push -u origin release/0.1.1
+```
+
+Open a pull request for it on GitHub and merge it with **Create a merge commit**. Squash and rebase
+would leave the tagged commit outside `main`. Then send the tag, which starts the release:
+
+```powershell
+git push origin v0.1.1
 ```
 
 On GitHub, the repository's **Actions** tab shows the **Release** run: first the type check, tests
